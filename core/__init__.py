@@ -1,3 +1,7 @@
-"""Core package for health document specification, naming, and extraction."""
+"""Unified Home-Office core package (Banking + Aerzte/Documents)."""
 
-__version__ = "0.1.0"
+from __future__ import annotations
+
+from core.command_handler import CommandHandler, handle
+
+__all__ = ["CommandHandler", "handle"]

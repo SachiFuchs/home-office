@@ -3,9 +3,9 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "health-docs"
-version = "0.1.0"
-description = "Code-as-Specification health document management (core + web)"
+name = "home-office"
+version = "0.2.0"
+description = "Unified Home-Office core and web app (Banking + Aerzte/Documents)"
 requires-python = ">=3.12"
 dependencies = [
     "pydantic>=2.7",
@@ -14,20 +14,21 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-    "httpx2>=0.28",
+    "httpx>=0.27",
     "pytest>=8.0",
     "ruff>=0.4",
 ]
 web = [
     "fastapi>=0.111",
     "uvicorn>=0.30",
+    "playwright>=1.49.0",
 ]
 
 [project.scripts]
-health-docs = "core.cli:main"
+home-office = "core.cli.cli_app:main"
 
 [tool.setuptools.packages.find]
-include = ["core*"]
+include = ["core*", "web*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

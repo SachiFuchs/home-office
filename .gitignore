@@ -29,3 +29,8 @@ dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Pre-test Scripts & Local Data
+.browser-profile/
+data/
+scripts/recorded*.py
