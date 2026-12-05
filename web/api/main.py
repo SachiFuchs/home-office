@@ -1,11 +1,12 @@
 """FastAPI application factory and REST endpoints using core.spec models."""
 
+import logging
 import os
 from collections import Counter
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, HTMLResponse
@@ -45,6 +46,9 @@ class DocumentListResponse(BaseModel):
     items: list[HealthDocumentMeta]
 
 
+logger = logging.getLogger(__name__)
+
+
 def _load_all_metas(json_dir: Path) -> list[tuple[Path, HealthDocumentMeta]]:
     if not json_dir.exists():
         return []
@@ -53,8 +57,8 @@ def _load_all_metas(json_dir: Path) -> list[tuple[Path, HealthDocumentMeta]]:
         try:
             meta = HealthDocumentMeta.model_validate_json(path.read_text(encoding="utf-8"))
             results.append((path, meta))
-        except Exception:
-            continue
+        except (OSError, ValueError) as exc:
+            logger.warning("Skipping invalid sidecar %s: %s", path.name, exc)
     return results
 
 
@@ -84,9 +88,9 @@ def create_app(docs_root: Path | None = None) -> FastAPI:
 
     @app.get("/api/docs", response_model=DocumentListResponse)
     def list_docs(
-        doc_type: DocType | None = Query(default=None),
-        needs_review: bool | None = Query(default=None),
-        q: str | None = Query(default=None),
+        doc_type: Annotated[DocType | None, Query()] = None,
+        needs_review: Annotated[bool | None, Query()] = None,
+        q: Annotated[str | None, Query()] = None,
     ) -> DocumentListResponse:
         all_metas = [meta for _, meta in _load_all_metas(json_dir)]
         by_type = dict(sorted(Counter(m.doc_type.value for m in all_metas).items()))
