@@ -90,8 +90,37 @@
 
       <!-- Liste (mitte) -->
       <section class="pane list-pane" id="list-pane" aria-label="Liste">
+        <!-- Ansicht: Alle Konten (Übersicht) -->
+        <div class="pane-view" id="list-view-all-accounts">
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1>Alle Konten</h1>
+              <span class="subtitle" id="all-accounts-subtitle">Kontenübersicht</span>
+            </div>
+          </div>
+
+          <div class="accounts-table-wrap" id="all-accounts-list">
+            <div class="empty-state">Lade Konten …</div>
+          </div>
+
+          <div class="summary-bar summary-bar-3" id="all-accounts-summary-bar">
+            <div class="summary-item">
+              <span class="summary-label">Konten</span>
+              <strong class="summary-value" id="all-acc-sum-count">0</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Buchungen</span>
+              <strong class="summary-value" id="all-acc-sum-txns">0</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Gesamt-Kontostand</span>
+              <strong class="summary-value" id="all-acc-sum-balance">0,00 €</strong>
+            </div>
+          </div>
+        </div>
+
         <!-- Ansicht: Konten / Buchungen -->
-        <div class="pane-view" id="list-view-accounts">
+        <div class="pane-view" id="list-view-accounts" hidden>
           <div class="pane-header list-header">
             <div class="list-header-title">
               <h1 id="accounts-view-title">Alle Konten</h1>
@@ -325,8 +354,18 @@
 
       <!-- Details (rechts) -->
       <section class="pane details-pane" id="details-pane" aria-label="Details">
+        <!-- Details: Konto-Übersicht (für Alle Konten) -->
+        <div class="pane-view" id="details-view-all-accounts">
+          <div class="pane-header">
+            <h2>Konto-Übersicht</h2>
+          </div>
+          <div class="details-scroll" id="all-accounts-details-body">
+            <div class="empty-state">Wähle ein Konto in der Übersicht aus, um Details zu sehen oder direkt zu den Buchungen zu wechseln.</div>
+          </div>
+        </div>
+
         <!-- Details: Buchung -->
-        <div class="pane-view" id="details-view-transaction">
+        <div class="pane-view" id="details-view-transaction" hidden>
           <div class="pane-header">
             <h2>Buchungsdetails</h2>
           </div>

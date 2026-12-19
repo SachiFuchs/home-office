@@ -59,7 +59,11 @@ def test_banking_etl_accounts_transactions_and_sums(tmp_path: Path) -> None:
     assert r_acc.status_code == 200
     acc_data = r_acc.json()
     assert acc_data["count"] == 1
-    acc_id = acc_data["accounts"][0]["id"]
+    assert "total_balance" in acc_data
+    first_acc = acc_data["accounts"][0]
+    assert first_acc["last_updated"] is not None
+    assert isinstance(first_acc["balance"], float)
+    acc_id = first_acc["id"]
 
     r_upd = client.put(f"/api/accounts/{acc_id}", json={"name": "Privatgiro SSKM", "account_type": "checking"})
     assert r_upd.status_code == 200

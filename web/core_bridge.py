@@ -105,25 +105,48 @@ class CoreBridge:
     # --- Banking ---
 
     def list_accounts(self) -> dict[str, Any]:
-        """Return accounts enriched with transaction counts and per-currency totals."""
+        """Return accounts enriched with transaction counts, last update, and balance."""
         acc_resp = self._call({"command": "ACCOUNTS"})
         stats_resp = self._call({"command": "STATS"})
+        txns_resp = self._call({"command": "TRANSACTIONS", "limit": 0, "offset": 0})
         stats_by_id = {str(r.get("account_id", "")): r for r in stats_resp.get("accounts", [])}
+
+        last_import_by_id: dict[str, str] = {}
+        for txn in txns_resp.get("transactions", []):
+            acc_id = str(txn.get("account_id", ""))
+            imp_at = str((txn.get("import_meta") or {}).get("imported_at") or "")
+            if acc_id and imp_at and imp_at > last_import_by_id.get(acc_id, ""):
+                last_import_by_id[acc_id] = imp_at
+
         enriched: list[dict[str, Any]] = []
         for acc in acc_resp.get("accounts", []):
             acc_id = str(acc.get("id", ""))
             st = stats_by_id.get(acc_id, {})
+            by_cur = st.get("by_currency", {})
+            acc_cur = str(acc.get("currency") or "EUR").upper()
+            cur_stats = by_cur.get(acc_cur) or (next(iter(by_cur.values())) if by_cur else {})
             enriched.append({
                 **acc,
                 "transaction_count": int(st.get("count", 0)),
                 "first_date": st.get("first_date"),
                 "last_date": st.get("last_date"),
-                "by_currency": st.get("by_currency", {}),
+                "last_updated": last_import_by_id.get(acc_id) or st.get("last_date"),
+                "balance": float(cur_stats.get("net_total", 0.0)),
+                "income_total": float(cur_stats.get("income_total", 0.0)),
+                "expense_total": float(cur_stats.get("expense_total", 0.0)),
+                "by_currency": by_cur,
             })
+
+        global_cur = stats_resp.get("by_currency", {})
+        primary_cur = "EUR" if "EUR" in global_cur else (next(iter(global_cur)) if global_cur else "EUR")
+        total_balance = float((global_cur.get(primary_cur) or {}).get("net_total", 0.0))
+
         return {
             "count": len(enriched),
             "total_transactions": int(stats_resp.get("total_count", 0)),
-            "by_currency": stats_resp.get("by_currency", {}),
+            "total_balance": total_balance,
+            "currency": primary_cur,
+            "by_currency": global_cur,
             "accounts": enriched,
         }
 

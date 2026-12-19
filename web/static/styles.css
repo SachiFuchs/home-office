@@ -1273,3 +1273,115 @@ select:focus {
   margin-top: 4px;
   flex-wrap: wrap;
 }
+
+/* Alle Konten Übersicht */
+.accounts-table-wrap {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  background: var(--surface);
+}
+
+.accounts-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.accounts-table th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--border-strong);
+  padding: 9px 12px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.accounts-table th.col-right,
+.accounts-table td.col-right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.accounts-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.accounts-table tbody tr {
+  cursor: pointer;
+  transition: background-color 0.1s ease;
+}
+
+.accounts-table tbody tr:hover {
+  background: var(--surface-hover);
+}
+
+.accounts-table tbody tr.selected {
+  background: var(--surface-active);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.acc-name-main {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.acc-name-sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.acc-update-main {
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.acc-update-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+.acc-balance {
+  font-weight: 700;
+  font-size: 13.5px;
+}
+
+.account-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  background: var(--surface-active);
+  border: 1px solid #bfdbfe;
+  border-radius: var(--radius-sm);
+  padding: 4px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.account-link-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.summary-bar-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}

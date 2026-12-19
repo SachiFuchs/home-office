@@ -4,10 +4,13 @@
   "use strict";
 
   const state = {
-    view: "accounts", // "accounts" | "import-sskm"
+    view: "all-accounts", // "all-accounts" | "accounts" | "import-sskm" | "aerzte"
     accounts: [],
     totalTransactions: 0,
-    selectedAccountId: null, // null = Alle Konten
+    totalBalance: 0,
+    primaryCurrency: "EUR",
+    selectedAccountId: null,
+    selectedOverviewAccountId: null,
     transactions: [],
     selectedTxnId: null,
     summary: null,
@@ -24,12 +27,21 @@
     navImportSskm: document.getElementById("nav-import-sskm"),
     navSskmBadge: document.getElementById("nav-sskm-badge"),
 
+    listViewAllAccounts: document.getElementById("list-view-all-accounts"),
     listViewAccounts: document.getElementById("list-view-accounts"),
     listViewImport: document.getElementById("list-view-import"),
     listViewAerzte: document.getElementById("list-view-aerzte"),
+    detailsViewAllAccounts: document.getElementById("details-view-all-accounts"),
     detailsViewTransaction: document.getElementById("details-view-transaction"),
     detailsViewBrowser: document.getElementById("details-view-browser"),
     detailsViewAerzte: document.getElementById("details-view-aerzte"),
+
+    allAccountsSubtitle: document.getElementById("all-accounts-subtitle"),
+    allAccountsList: document.getElementById("all-accounts-list"),
+    allAccountsDetailsBody: document.getElementById("all-accounts-details-body"),
+    allAccSumCount: document.getElementById("all-acc-sum-count"),
+    allAccSumTxns: document.getElementById("all-acc-sum-txns"),
+    allAccSumBalance: document.getElementById("all-acc-sum-balance"),
 
     accountsViewTitle: document.getElementById("accounts-view-title"),
     accountsViewSubtitle: document.getElementById("accounts-view-subtitle"),
@@ -125,6 +137,21 @@
     return iso;
   }
 
+  function formatDateTime(iso) {
+    if (!iso) return "–";
+    const s = String(iso);
+    if (s.length === 10 && s.includes("-")) return formatDate(s);
+    const d = new Date(s);
+    if (Number.isNaN(d.getTime())) return s;
+    return new Intl.DateTimeFormat("de-DE", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(d);
+  }
+
   function setStatus(level, message) {
     const map = {
       ready: { cls: "status-ready", label: "Ready" },
@@ -216,7 +243,7 @@
     const container = els.navAccountsList;
     const rows = [];
 
-    const allActive = state.view === "accounts" && state.selectedAccountId === null;
+    const allActive = state.view === "all-accounts";
     rows.push(`
       <div class="nav-item-row">
         <button type="button" class="nav-item ${allActive ? "active" : ""}" data-account-id="">
@@ -224,7 +251,7 @@
             <span class="nav-dot dot-all"></span>
             <span class="nav-item-text">Alle Konten</span>
           </span>
-          <span class="nav-badge">${state.totalTransactions}</span>
+          <span class="nav-badge">${state.accounts.length}</span>
         </button>
       </div>
     `);
@@ -250,9 +277,13 @@
     container.querySelectorAll("[data-account-id]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const accId = btn.getAttribute("data-account-id") || null;
-        state.selectedAccountId = accId;
-        switchView("accounts");
-        loadTransactions();
+        if (!accId) {
+          state.selectedAccountId = null;
+          switchView("all-accounts");
+          renderAllAccountsPage();
+          return;
+        }
+        openAccountTransactions(accId);
       });
     });
 
@@ -266,12 +297,21 @@
     els.navImportSskm.classList.toggle("active", state.view === "import-sskm");
   }
 
+  function openAccountTransactions(accountId) {
+    state.selectedAccountId = accountId;
+    switchView("accounts");
+    loadTransactions();
+  }
+
   function switchView(view) {
     state.view = view;
+    const isAllAccounts = view === "all-accounts";
     const isAccounts = view === "accounts";
     const isImport = view === "import-sskm";
     const isAerzte = view === "aerzte";
 
+    if (els.listViewAllAccounts) els.listViewAllAccounts.hidden = !isAllAccounts;
+    if (els.detailsViewAllAccounts) els.detailsViewAllAccounts.hidden = !isAllAccounts;
     els.listViewAccounts.hidden = !isAccounts;
     els.detailsViewTransaction.hidden = !isAccounts;
     els.listViewImport.hidden = !isImport;
@@ -284,7 +324,9 @@
       if (!isAerzte) btn.classList.remove("active");
     });
 
-    if (isImport) {
+    if (isAllAccounts) {
+      renderAllAccountsPage();
+    } else if (isImport) {
       loadImportScript();
       loadImportState();
       connectBrowserWebSocket();
@@ -328,8 +370,158 @@
     const data = await apiJson("/api/accounts");
     state.accounts = data.accounts || [];
     state.totalTransactions = data.total_transactions || 0;
+    state.totalBalance = Number(data.total_balance || 0);
+    state.primaryCurrency = data.currency || "EUR";
     renderNavAccounts();
     updateAccountHeader();
+    renderAllAccountsPage();
+  }
+
+  function renderAllAccountsPage() {
+    if (!els.allAccountsList) return;
+    els.allAccountsSubtitle.textContent = `${state.accounts.length} Konto(en) · ${state.totalTransactions} Buchungen gesamt`;
+    els.allAccSumCount.textContent = String(state.accounts.length);
+    els.allAccSumTxns.textContent = String(state.totalTransactions);
+    els.allAccSumBalance.textContent = formatMoney(state.totalBalance, state.primaryCurrency, false);
+    els.allAccSumBalance.className = `summary-value ${state.totalBalance > 0 ? "amount-pos" : state.totalBalance < 0 ? "amount-neg" : ""}`;
+
+    if (!state.accounts.length) {
+      els.allAccountsList.innerHTML = `<div class="empty-state">Noch keine Konten vorhanden. Starte einen SSKM-Import, um dein erstes Konto anzulegen.</div>`;
+      els.allAccountsDetailsBody.innerHTML = `<div class="empty-state">Keine Konten vorhanden.</div>`;
+      return;
+    }
+
+    const stillExists = state.accounts.find((a) => a.id === state.selectedOverviewAccountId);
+    if (!stillExists) {
+      state.selectedOverviewAccountId = state.accounts[0].id;
+    }
+
+    const rowsHtml = state.accounts
+      .map((acc) => {
+        const balance = Number(acc.balance || 0);
+        const balCls = balance > 0 ? "amount-pos" : "amount-neg";
+        const selected = acc.id === state.selectedOverviewAccountId ? "selected" : "";
+        const subInfo = [
+          (acc.institution || "").toUpperCase(),
+          acc.iban || acc.account_number || acc.id,
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        const lastDateSub = acc.last_date ? `Letzte Buchung: ${formatDate(acc.last_date)}` : "Keine Buchungen";
+        return `
+          <tr class="${selected}" data-overview-acc-id="${escapeHtml(acc.id)}">
+            <td>
+              <div class="acc-name-main">${escapeHtml(acc.name)}</div>
+              <div class="acc-name-sub">${escapeHtml(subInfo)}</div>
+            </td>
+            <td>
+              <div class="acc-update-main">${escapeHtml(formatDateTime(acc.last_updated))}</div>
+              <div class="acc-update-sub">${escapeHtml(lastDateSub)}</div>
+            </td>
+            <td class="col-right">
+              <span class="acc-balance ${balCls}">${escapeHtml(formatMoney(balance, acc.currency || "EUR", false))}</span>
+            </td>
+            <td class="col-right">
+              <a href="#account-${escapeHtml(acc.id)}" class="account-link-btn" data-open-account="${escapeHtml(acc.id)}">
+                Konto →
+              </a>
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    els.allAccountsList.innerHTML = `
+      <table class="accounts-table">
+        <thead>
+          <tr>
+            <th>Bezeichnung</th>
+            <th>Letzter Update</th>
+            <th class="col-right">Kontostand</th>
+            <th class="col-right">Konto</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml}
+        </tbody>
+      </table>
+    `;
+
+    els.allAccountsList.querySelectorAll("tr[data-overview-acc-id]").forEach((row) => {
+      row.addEventListener("click", () => {
+        const accId = row.getAttribute("data-overview-acc-id");
+        state.selectedOverviewAccountId = accId;
+        els.allAccountsList.querySelectorAll("tr[data-overview-acc-id]").forEach((r) => {
+          r.classList.toggle("selected", r.getAttribute("data-overview-acc-id") === accId);
+        });
+        const acc = state.accounts.find((a) => a.id === accId);
+        if (acc) renderAccountOverviewDetails(acc);
+      });
+      row.addEventListener("dblclick", () => {
+        openAccountTransactions(row.getAttribute("data-overview-acc-id"));
+      });
+    });
+
+    els.allAccountsList.querySelectorAll("[data-open-account]").forEach((link) => {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openAccountTransactions(link.getAttribute("data-open-account"));
+      });
+    });
+
+    const activeAcc = state.accounts.find((a) => a.id === state.selectedOverviewAccountId);
+    if (activeAcc) renderAccountOverviewDetails(activeAcc);
+  }
+
+  function renderAccountOverviewDetails(acc) {
+    if (!els.allAccountsDetailsBody) return;
+    const balance = Number(acc.balance || 0);
+    const cur = acc.currency || "EUR";
+    const balCls = balance > 0 ? "amount-pos" : "amount-neg";
+
+    els.allAccountsDetailsBody.innerHTML = `
+      <div class="detail-hero">
+        <div>
+          <div class="detail-amount ${balCls}">${escapeHtml(formatMoney(balance, cur, false))}</div>
+          <div class="detail-counterparty-title">${escapeHtml(acc.name)}</div>
+          <div class="subtitle">${escapeHtml((acc.institution || "").toUpperCase())} · ${escapeHtml(acc.account_type || "")}</div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-overview-open-acc">Buchungen öffnen →</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-overview-edit-acc">✎ Bearbeiten</button>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>Kontodaten</h3>
+        <div class="kv-grid">
+          <div class="kv-key">Bezeichnung</div><div class="kv-val">${escapeHtml(acc.name)}</div>
+          <div class="kv-key">Bank / Institut</div><div class="kv-val">${escapeHtml((acc.institution || "").toUpperCase())}</div>
+          <div class="kv-key">Kontotyp</div><div class="kv-val">${escapeHtml(acc.account_type || "–")}</div>
+          <div class="kv-key">IBAN</div><div class="kv-val mono">${escapeHtml(acc.iban || "–")}</div>
+          <div class="kv-key">Kontonummer</div><div class="kv-val mono">${escapeHtml(acc.account_number || "–")}</div>
+          <div class="kv-key">Währung</div><div class="kv-val">${escapeHtml(cur)}</div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>Stand &amp; Aktivität</h3>
+        <div class="kv-grid">
+          <div class="kv-key">Letzter Update</div><div class="kv-val">${escapeHtml(formatDateTime(acc.last_updated))}</div>
+          <div class="kv-key">Buchungen</div><div class="kv-val">${escapeHtml(String(acc.transaction_count ?? 0))}</div>
+          <div class="kv-key">Zeitraum</div><div class="kv-val">${escapeHtml(formatDate(acc.first_date))} – ${escapeHtml(formatDate(acc.last_date))}</div>
+          <div class="kv-key">Einnahmen</div><div class="kv-val amount-pos">${escapeHtml(formatMoney(acc.income_total || 0, cur, true))}</div>
+          <div class="kv-key">Ausgaben</div><div class="kv-val amount-neg">${escapeHtml(formatMoney(acc.expense_total || 0, cur, false))}</div>
+          <div class="kv-key">Kontostand (Saldo)</div><div class="kv-val ${balCls}"><strong>${escapeHtml(formatMoney(balance, cur, false))}</strong></div>
+        </div>
+      </div>
+    `;
+
+    const openBtn = document.getElementById("btn-overview-open-acc");
+    const editBtn = document.getElementById("btn-overview-edit-acc");
+    if (openBtn) openBtn.addEventListener("click", () => openAccountTransactions(acc.id));
+    if (editBtn) editBtn.addEventListener("click", () => openAccountModal(acc.id));
   }
 
   function updateAccountHeader() {
@@ -969,7 +1161,9 @@
 
   async function refreshAll() {
     await loadAccounts();
-    if (state.view === "accounts") {
+    if (state.view === "all-accounts") {
+      renderAllAccountsPage();
+    } else if (state.view === "accounts") {
       await loadTransactions();
     } else if (state.view === "import-sskm") {
       await loadImportScript();
@@ -991,7 +1185,7 @@
     els.btnRefreshAll.addEventListener("click", refreshAll);
 
     await loadAccounts();
-    await loadTransactions();
+    switchView("all-accounts");
     await loadStatus();
   }
 
