@@ -2,16 +2,24 @@
 
 from __future__ import annotations
 
+import json
 import logging
-from datetime import datetime
+import os
+import tempfile
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from core.constants import SCHEMA_VERSION, SSKM_DEFAULT_GLOB
+from core.banking.account_store import AccountStore
 from core.banking.sskm_csv_parser import SskmCsvParser
 from core.banking.transaction_fingerprint import TransactionFingerprint
-from core.banking.account_store import AccountStore
 from core.banking.transaction_store import TransactionStore
+from core.constants import (
+    BANK_SYNC_META_FILENAME,
+    BANKING_SUBDIR,
+    SCHEMA_VERSION,
+    SSKM_DEFAULT_GLOB,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -64,11 +72,17 @@ class SskmEtl:
         )
 
         all_txns = existing_txns + outcome["new_txns"]
+        synced_at: str | None = None
         if not dry_run:
             if outcome["auto_created_accounts"]:
                 self._account_store.save_all(accounts)
             if outcome["new_txns"] or not self._transaction_store.path.exists():
                 self._transaction_store.save_all(all_txns)
+            synced_at = self._record_sync_meta(
+                source_file=csv_path.name,
+                inserted=len(outcome["new_txns"]),
+                total_rows=len(parsed_rows),
+            )
 
         logger.info(
             "SSKM ETL (%s): total=%d inserted=%d dup=%d pending=%d dry_run=%s",
@@ -84,6 +98,7 @@ class SskmEtl:
             "source": self.SOURCE_NAME,
             "input_file": str(csv_path),
             "dry_run": dry_run,
+            "synced_at": synced_at,
             "total_rows": len(parsed_rows),
             "inserted": len(outcome["new_txns"]),
             "skipped_duplicate": outcome["skipped_duplicate"],
@@ -92,6 +107,38 @@ class SskmEtl:
             "auto_created_accounts": outcome["auto_created_accounts"],
             "warnings": outcome["warnings"],
         }
+
+    def _record_sync_meta(self, *, source_file: str, inserted: int, total_rows: int) -> str:
+        """Persist the latest successful sync timestamp atomically to data/banken/sync_meta.json."""
+        meta_dir = self._home_dir / BANKING_SUBDIR
+        meta_dir.mkdir(parents=True, exist_ok=True)
+        meta_path = meta_dir / BANK_SYNC_META_FILENAME
+        payload: dict[str, Any] = {"schema_version": SCHEMA_VERSION, "institutions": {}}
+        if meta_path.exists():
+            try:
+                existing = json.loads(meta_path.read_text(encoding="utf-8"))
+                if isinstance(existing, dict) and isinstance(existing.get("institutions"), dict):
+                    payload["institutions"] = dict(existing["institutions"])
+            except (OSError, json.JSONDecodeError):
+                pass
+        now_iso = datetime.now(UTC).isoformat()
+        payload["institutions"][self.SOURCE_NAME] = {
+            "last_sync_at": now_iso,
+            "source_file": source_file,
+            "inserted": inserted,
+            "total_rows": total_rows,
+        }
+        content = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+        fd, tmp_name = tempfile.mkstemp(dir=str(meta_dir), prefix=".sync_meta_", suffix=".tmp")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(content)
+            os.replace(tmp_name, meta_path)
+        except Exception:
+            if os.path.exists(tmp_name):
+                os.unlink(tmp_name)
+            raise
+        return now_iso
 
     def _transform_rows(
         self,

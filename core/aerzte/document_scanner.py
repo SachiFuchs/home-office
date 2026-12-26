@@ -9,6 +9,7 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
+from core.aerzte.document_classifier import DocumentClassifier
 from core.aerzte.document_store import DocumentStore
 from core.constants import (
     ALLOWED_DOCUMENT_EXTENSIONS,
@@ -29,8 +30,14 @@ class DocumentScanner:
     def __init__(self, home_dir: Path) -> None:
         """Initialize scanner bound to `<home_dir>`."""
         self._store = DocumentStore(home_dir)
+        self._classifier = DocumentClassifier()
 
-    def scan(self, source_root: str | None = None, dry_run: bool = False) -> dict[str, Any]:
+    def scan(
+        self,
+        source_root: str | None = None,
+        dry_run: bool = False,
+        reparse: bool = False,
+    ) -> dict[str, Any]:
         """Scan `source_root` (or configured path) without ever modifying source files."""
         cfg = self._store.load_config()
         root_str = source_root.strip() if isinstance(source_root, str) and source_root.strip() else cfg["source_root"]
@@ -42,14 +49,11 @@ class DocumentScanner:
         by_id: dict[str, dict[str, Any]] = {str(d["doc_id"]): d for d in existing_docs if d.get("doc_id")}
         by_rel: dict[str, dict[str, Any]] = {
             str(d.get("source_relpath", "")).replace("\\", "/").lower(): d
-            for d in existing_docs
-            if d.get("source_relpath")
+            for d in existing_docs if d.get("source_relpath")
         }
 
         scanned_files = self._iter_allowed_files(root_path)
-        inserted = 0
-        updated = 0
-        unchanged = 0
+        inserted = updated = unchanged = reparsed = 0
         warnings: list[str] = []
         seen_ids: set[str] = set()
 
@@ -59,19 +63,20 @@ class DocumentScanner:
             except OSError as exc:
                 warnings.append(f"Datei nicht lesbar ({file_path.name}): {exc}")
                 continue
-
             doc_id = candidate["doc_id"]
             rel_key = candidate["source_relpath"].lower()
             existing = by_id.get(doc_id) or by_rel.get(rel_key)
-
             if existing is None:
-                by_id[doc_id] = candidate
-                by_rel[rel_key] = candidate
+                by_id[doc_id] = by_rel[rel_key] = candidate
                 seen_ids.add(doc_id)
                 inserted += 1
             else:
                 seen_ids.add(str(existing["doc_id"]))
-                if self._refresh_link_fields(existing, candidate):
+                link_changed = self._refresh_link_fields(existing, candidate)
+                reparse_changed = self._refresh_parsed_fields(existing, candidate) if reparse else False
+                if reparse_changed:
+                    reparsed += 1
+                if link_changed or reparse_changed:
                     updated += 1
                 else:
                     unchanged += 1
@@ -81,21 +86,14 @@ class DocumentScanner:
             1 for doc in all_docs
             if doc.get("doc_id") not in seen_ids and not Path(str(doc.get("source_path") or "")).is_file()
         )
-
         if not dry_run and (inserted > 0 or updated > 0 or not self._store.documents_path.exists()):
             self._store.save_all(all_docs)
 
         return {
-            "ok": True,
-            "source_root": str(root_path),
-            "dry_run": dry_run,
-            "scanned_files": len(scanned_files),
-            "inserted": inserted,
-            "updated": updated,
-            "unchanged": unchanged,
-            "missing_on_disk": missing_on_disk,
-            "total_in_store": len(all_docs),
-            "warnings": warnings,
+            "ok": True, "source_root": str(root_path), "dry_run": dry_run, "reparse": reparse,
+            "scanned_files": len(scanned_files), "inserted": inserted, "updated": updated,
+            "reparsed": reparsed, "unchanged": unchanged, "missing_on_disk": missing_on_disk,
+            "total_in_store": len(all_docs), "warnings": warnings,
         }
 
     def _iter_allowed_files(self, root_path: Path) -> list[Path]:
@@ -109,58 +107,47 @@ class DocumentScanner:
                 logger.warning("Verzeichnis nicht lesbar %s: %s", current, exc)
                 return
             for item in entries:
+                lower_name = item.name.lower()
                 if item.is_dir():
-                    if item.name.lower() in IGNORED_SCAN_DIRS or item.name.startswith("."):
-                        continue
-                    _walk(item)
-                elif item.is_file():
-                    if item.name.lower() in IGNORED_SCAN_FILES:
-                        continue
-                    if item.suffix.lower() not in ALLOWED_DOCUMENT_EXTENSIONS:
-                        continue
+                    if (
+                        lower_name not in IGNORED_SCAN_DIRS
+                        and not item.name.startswith(".")
+                        and not lower_name.endswith((".app", ".template"))
+                    ):
+                        _walk(item)
+                elif item.is_file() and lower_name not in IGNORED_SCAN_FILES and item.suffix.lower() in ALLOWED_DOCUMENT_EXTENSIONS:
                     collected.append(item)
 
         _walk(root_path)
         return collected
 
     def _build_record(self, file_path: Path, root_path: Path) -> dict[str, Any]:
-        """Create an initial read-only metadata record from OS stat and optional PDF header."""
+        """Create an initial read-only metadata record with deterministic classification & invoice parsing."""
         relpath = file_path.relative_to(root_path).as_posix()
         st = file_path.stat()
         created_ts = getattr(st, "st_birthtime", st.st_ctime)
-        created_at = datetime.fromtimestamp(created_ts, tz=UTC).isoformat()
-        modified_at = datetime.fromtimestamp(st.st_mtime, tz=UTC).isoformat()
         now_iso = datetime.now(UTC).isoformat()
 
         pdf_meta = self._read_pdf_header(file_path) if file_path.suffix.lower() == ".pdf" else {}
-        doc_date, precision = self._resolve_doc_date(pdf_meta, st.st_mtime)
-        title = pdf_meta.get("title") or file_path.stem
-        author = pdf_meta.get("author")
-        issuer = {"name": author, "specialty": None, "iban": None} if author else None
+        fallback_date, fallback_prec = self._resolve_doc_date(pdf_meta, st.st_mtime)
+        hints = self._classifier.classify(
+            file_path, relpath, fallback_date=fallback_date,
+            fallback_title=pdf_meta.get("title") or file_path.stem, fallback_author=pdf_meta.get("author"),
+        )
         doc_id = self._compute_doc_id(file_path, relpath, st.st_size, st.st_mtime_ns)
-
         return {
-            "schema_version": SCHEMA_VERSION,
-            "doc_id": doc_id,
-            "source_path": str(file_path.resolve()),
-            "source_relpath": relpath,
-            "filename": file_path.name,
-            "file_size": st.st_size,
-            "file_extension": file_path.suffix.lower(),
-            "file_created_at": created_at,
-            "file_modified_at": modified_at,
-            "doc_type": None,
-            "doc_subtype": None,
-            "doc_date": doc_date,
-            "date_precision": precision,
-            "title": title,
-            "issuer": issuer,
-            "recipient": None,
-            "needs_review": True,
-            "notes": None,
-            "invoice": None,
-            "imported_at": now_iso,
-            "updated_at": now_iso,
+            "schema_version": SCHEMA_VERSION, "doc_id": doc_id,
+            "source_path": str(file_path.resolve()), "source_relpath": relpath, "filename": file_path.name,
+            "file_size": st.st_size, "file_extension": file_path.suffix.lower(),
+            "file_created_at": datetime.fromtimestamp(created_ts, tz=UTC).isoformat(),
+            "file_modified_at": datetime.fromtimestamp(st.st_mtime, tz=UTC).isoformat(),
+            "doc_type": hints["doc_type"], "doc_subtype": hints["doc_subtype"],
+            "doc_date": hints["doc_date"] or fallback_date,
+            "date_precision": hints["date_precision"] if hints["doc_date"] else fallback_prec,
+            "title": hints["title"] or file_path.stem, "issuer": hints["issuer"],
+            "recipient": hints["recipient"], "needs_review": bool(hints["needs_review"]),
+            "notes": hints["notes"], "billing_status": None, "billing_reference": None,
+            "invoice": hints["invoice"], "imported_at": now_iso, "updated_at": now_iso,
         }
 
     @staticmethod
@@ -170,6 +157,42 @@ class DocumentScanner:
         for key in ("source_path", "source_relpath", "filename", "file_size", "file_modified_at"):
             if existing.get(key) != candidate.get(key):
                 existing[key] = candidate[key]
+                changed = True
+        if changed:
+            existing["updated_at"] = datetime.now(UTC).isoformat()
+        return changed
+
+    @staticmethod
+    def _refresh_parsed_fields(existing: dict[str, Any], candidate: dict[str, Any]) -> bool:
+        """Refresh deterministic classification & medical invoice fields while keeping user workflow edits."""
+        cand_inv = candidate.get("invoice")
+        prev_inv = existing.get("invoice") if isinstance(existing.get("invoice"), dict) else {}
+        updates: dict[str, Any] = {}
+        if isinstance(cand_inv, dict) and cand_inv.get("format_version"):
+            merged_inv = dict(cand_inv)
+            if prev_inv.get("payment_status") in ("open", "paid"):
+                merged_inv["payment_status"] = prev_inv["payment_status"]
+            if prev_inv.get("transaction_id"):
+                merged_inv["transaction_id"] = prev_inv["transaction_id"]
+            updates = {
+                "doc_type": candidate["doc_type"], "doc_subtype": candidate["doc_subtype"],
+                "doc_date": candidate["doc_date"], "date_precision": candidate["date_precision"],
+                "title": candidate["title"], "issuer": candidate["issuer"], "recipient": candidate["recipient"],
+                "needs_review": candidate["needs_review"], "invoice": merged_inv,
+            }
+            if not existing.get("notes") or existing.get("needs_review", True) or prev_inv.get("format_version"):
+                updates["notes"] = candidate.get("notes")
+        elif existing.get("doc_type") is None and candidate.get("doc_type") is not None:
+            updates["doc_type"] = candidate["doc_type"]
+            if candidate.get("doc_date"):
+                updates["doc_date"] = candidate["doc_date"]
+        else:
+            return False
+
+        changed = False
+        for key, value in updates.items():
+            if existing.get(key) != value:
+                existing[key] = value
                 changed = True
         if changed:
             existing["updated_at"] = datetime.now(UTC).isoformat()
@@ -187,8 +210,7 @@ class DocumentScanner:
                 return f"doc_{hasher.hexdigest()[:16]}"
             except OSError:
                 pass
-        fallback = f"{relpath}|{file_size}|{mtime_ns}".encode("utf-8")
-        return f"doc_{hashlib.sha256(fallback).hexdigest()[:16]}"
+        return f"doc_{hashlib.sha256(f'{relpath}|{file_size}|{mtime_ns}'.encode()).hexdigest()[:16]}"
 
     @staticmethod
     def _read_pdf_header(path: Path) -> dict[str, str | None]:
@@ -206,7 +228,7 @@ class DocumentScanner:
                     "creation_date": meta.get("creationDate") or None,
                     "mod_date": meta.get("modDate") or None,
                 }
-        except Exception:
+        except (OSError, RuntimeError, ValueError):
             return {}
 
     @classmethod
@@ -235,8 +257,4 @@ class DocumentScanner:
             parsed = date(year, month, day)
         except ValueError:
             return None, "unknown"
-        if match.group(3):
-            return parsed, "day"
-        if match.group(2):
-            return parsed, "month"
-        return parsed, "year"
+        return parsed, ("day" if match.group(3) else ("month" if match.group(2) else "year"))

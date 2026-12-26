@@ -31,6 +31,6 @@ dist/
 Thumbs.db
 
 # Pre-test Scripts & Local Data
-.browser-profile/
+.browser-profile*/
 data/
 scripts/recorded*.py

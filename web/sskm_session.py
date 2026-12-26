@@ -6,19 +6,22 @@ import asyncio
 import contextlib
 import logging
 import re
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
 from fastapi import WebSocket
 
 from web.core_bridge import CoreBridge
+from web.windows_keystore import KeystoreCredentials, read_windows_credential
 
 logger = logging.getLogger(__name__)
 
 START_URL = "https://www.sskm.de/de/home.html"
 VIEWPORT_WIDTH = 1280
 VIEWPORT_HEIGHT = 820
+LOGIN_WAIT_TIMEOUT_MS = 300_000
+TAN_WAIT_TIMEOUT_SECONDS = 300.0
 
 SSKM_STEPS: list[dict[str, Any]] = [
     {
@@ -30,20 +33,20 @@ SSKM_STEPS: list[dict[str, Any]] = [
     {
         "index": 1,
         "id": "login",
-        "title": "Manueller Login",
-        "description": "Im Browser rechts einloggen und warten, bis die Finanzübersicht geladen ist. Danach auf „Login erledigt – Weiter“ klicken.",
+        "title": "Login & Mobile-Freigabe",
+        "description": "Liest Benutzername & Passwort aus dem angegebenen Windows-Keystore, meldet sich an und wartet automatisch, bis die Finanzübersicht komplett geladen ist.",
     },
     {
         "index": 2,
         "id": "filter",
-        "title": "Konto & 6-Monats-Filter",
-        "description": "Erstellt einen Screenshot der Finanzübersicht, öffnet das Konto „Privatgiro Online Neu“ und wählt den Zeitraum „6 Monate“.",
+        "title": "Konto & Delta-Filter",
+        "description": "Erstellt einen Screenshot der Finanzübersicht, öffnet das Konto „Privatgiro Online Neu“ und setzt den Delta-Zeitraum (ab gewähltem Datum oder 6 Monate).",
     },
     {
         "index": 3,
         "id": "tan",
-        "title": "Freigabe (pushTAN / Mobile)",
-        "description": "Falls eine pushTAN/Mobile-Freigabe angefordert wird, auf dem Handy bestätigen und warten, bis die Umsätze geladen sind. Danach auf „Freigabe erledigt – Export starten“ klicken.",
+        "title": "Umsätze laden / ggf. Freigabe",
+        "description": "Falls eine pushTAN/Mobile-Freigabe angefordert wird, auf dem Handy bestätigen – der Export startet automatisch, sobald die Umsätze geladen sind.",
     },
     {
         "index": 4,
@@ -100,6 +103,9 @@ class SskmImportSession:
         )
         self._external_window: bool = False
         self._include_pending: bool = False
+        self._keystore_name: str = ""
+        self._date_from: str | None = None
+        self._credentials: KeystoreCredentials | None = None
         self._current_url: str = ""
         self._page_title: str = ""
         self._downloaded_file: str | None = None
@@ -125,6 +131,13 @@ class SskmImportSession:
             return "# scripts/sskm_export.py nicht gefunden"
         return script_path.read_text(encoding="utf-8")
 
+    def _get_delta_info(self) -> dict[str, Any]:
+        """Return the latest imported SSKM transaction date and count."""
+        try:
+            return self._bridge.get_sskm_import_info()
+        except Exception:  # noqa: BLE001
+            return {"loaded_until": None, "loaded_from": None, "transaction_count": 0}
+
     def get_state(self) -> dict[str, Any]:
         """Return a JSON-serializable snapshot of the current import session."""
         active = self._status in (
@@ -143,19 +156,14 @@ class SskmImportSession:
             "instruction": self._instruction,
             "external_window": self._external_window,
             "include_pending": self._include_pending,
+            "keystore_name": self._keystore_name,
+            "date_from": self._date_from,
+            "delta_info": self._get_delta_info(),
             "current_url": self._current_url,
             "page_title": self._page_title,
             "browser_active": browser_open,
             "viewport": {"width": VIEWPORT_WIDTH, "height": VIEWPORT_HEIGHT},
             "can_start": not active,
-            "can_continue": self._status in ("waiting_login", "waiting_tan"),
-            "continue_label": (
-                "Login erledigt – Weiter"
-                if self._status == "waiting_login"
-                else "Freigabe erledigt – Export starten"
-                if self._status == "waiting_tan"
-                else "Weiter"
-            ),
             "can_logout": browser_open and self._status == "completed",
             "can_cancel": active or browser_open,
             "downloaded_file": self._downloaded_file,
@@ -198,8 +206,22 @@ class SskmImportSession:
         *,
         external_window: bool = False,
         include_pending: bool = False,
+        keystore_name: str | None = None,
+        date_from: str | None = None,
     ) -> dict[str, Any]:
         """Start a new guided SSKM browser import session."""
+        cleaned_keystore = (keystore_name or "").strip()
+        cleaned_date_from = (date_from or "").strip() or None
+        if cleaned_date_from is not None:
+            try:
+                date.fromisoformat(cleaned_date_from)
+            except ValueError as exc:
+                raise ValueError(f"Ungültiges Delta-Datum '{cleaned_date_from}' (erwartet YYYY-MM-DD).") from exc
+
+        credentials: KeystoreCredentials | None = None
+        if cleaned_keystore:
+            credentials = read_windows_credential(cleaned_keystore)
+
         async with self._lock:
             if self._runner_task and not self._runner_task.done():
                 raise RuntimeError("Ein SSKM-Import läuft bereits.")
@@ -207,6 +229,9 @@ class SskmImportSession:
 
             self._external_window = external_window
             self._include_pending = include_pending
+            self._keystore_name = cleaned_keystore
+            self._date_from = cleaned_date_from
+            self._credentials = credentials
             self._error = None
             self._etl_result = None
             self._downloaded_file = None
@@ -221,6 +246,10 @@ class SskmImportSession:
                 "info",
                 f"Starte SSKM-Import ({'externes Fenster' if external_window else 'eingebetteter Browser'}).",
             )
+            if cleaned_keystore:
+                self._log("info", f"Zugangsdaten aus Windows-Keystore '{cleaned_keystore}' geladen.")
+            if cleaned_date_from:
+                self._log("info", f"Delta-Import aktiv ab: {self._format_de_date(cleaned_date_from)}.")
             await self._broadcast_state()
 
             self._runner_task = asyncio.create_task(self._run_flow())
@@ -254,6 +283,7 @@ class SskmImportSession:
     async def cancel(self) -> dict[str, Any]:
         """Cancel any active import task and close Chromium cleanly."""
         async with self._lock:
+            self._credentials = None
             task = self._runner_task
             self._runner_task = None
             if task and not task.done():
@@ -394,23 +424,43 @@ class SskmImportSession:
             )
             await self._refresh_page_meta()
 
-            # Step 1: Wait for manual login
+            # Step 1: Login via Windows Keystore (if provided) and wait for Finanzübersicht
             self._status = "waiting_login"
             self._step_index = 1
-            self._instruction = (
-                "Bitte im Browser rechts manuell einloggen und warten, bis die Finanzübersicht "
-                "geladen ist. Danach links auf „Login erledigt – Weiter“ klicken."
-            )
-            self._log("info", "Warte auf manuellen Login …")
+            creds = self._credentials
+            self._credentials = None
+            if creds is not None:
+                self._instruction = (
+                    f"Trage Zugangsdaten aus Keystore „{creds.target_name}“ ein und warte auf Mobile-Freigabe …"
+                )
+                await self._broadcast_state()
+                await self._fill_and_submit_login(creds, PlaywrightTimeoutError)
+                self._instruction = (
+                    "Zugangsdaten aus Keystore eingetragen. Bitte Mobile-Freigabe (pushTAN) auf dem Handy "
+                    "bestätigen – der Ablauf startet automatisch, sobald die Finanzübersicht komplett geladen ist."
+                )
+                self._log("info", "Warte auf Mobile-Freigabe und vollständiges Laden der Finanzübersicht …")
+            else:
+                self._instruction = (
+                    "Bitte im Browser rechts einloggen und ggf. Mobile-Freigabe bestätigen – "
+                    "der Ablauf startet automatisch, sobald die Finanzübersicht komplett geladen ist."
+                )
+                self._log("info", "Warte auf Login und vollständiges Laden der Finanzübersicht …")
             await self._broadcast_state()
 
-            self._continue_event.clear()
-            await self._continue_event.wait()
+            await self._wait_for_finanzuebersicht(PlaywrightTimeoutError)
+            await self._refresh_page_meta()
+            self._log("info", "Finanzübersicht vollständig geladen.")
 
-            # Step 2: Screenshot, select account, apply 6-month filter
+            # Step 2: Screenshot, select account, apply Delta or 6-month filter
             self._status = "navigating"
             self._step_index = 2
-            self._instruction = "Erstelle Screenshot, öffne Konto und setze 6-Monats-Filter …"
+            filter_label = (
+                f"Delta ab {self._format_de_date(self._date_from)}"
+                if self._date_from
+                else "6 Monate"
+            )
+            self._instruction = f"Erstelle Screenshot, öffne Konto und setze Filter ({filter_label}) …"
             await self._broadcast_state()
 
             shot_path = await self._save_screenshot("finanzuebersicht")
@@ -419,37 +469,34 @@ class SskmImportSession:
 
             self._log("info", "[2/6] Wähle Konto 'Privatgiro Online Neu' …")
             await self._page.get_by_role("link", name=re.compile(r"Privatgiro Online Neu")).first.click()
-            await self._page.wait_for_load_state("networkidle")
+            with contextlib.suppress(PlaywrightTimeoutError):
+                await self._page.wait_for_load_state("networkidle", timeout=15_000)
             await self._refresh_page_meta()
 
             self._log("info", "[3/6] Öffne Filter …")
             await self._page.get_by_role("button", name="Filter", exact=True).click()
 
-            self._log("info", "[4/6] Wähle Zeitraum '6 Monate' und wende Filter an …")
-            zeitraum = self._page.get_by_role("combobox", name="Zeitraum", exact=True)
-            await zeitraum.click()
-
-            option_6m = self._page.get_by_role("option", name=re.compile(r"6 Monate")).first
-            if not await self._click_if_visible(option_6m, PlaywrightTimeoutError, timeout_ms=2000):
-                fallback_6m = self._page.get_by_text(re.compile(r"^6 Monate")).last
-                if not await self._click_if_visible(fallback_6m, PlaywrightTimeoutError, timeout_ms=2000):
-                    await zeitraum.click()
+            if self._date_from:
+                await self._apply_delta_filter(self._date_from, PlaywrightTimeoutError)
+            else:
+                await self._apply_6_month_filter(PlaywrightTimeoutError)
 
             await self._page.get_by_role("button", name="Filter anwenden", exact=True).click()
             await self._refresh_page_meta()
 
-            # Step 3: Wait for pushTAN / Mobile confirmation
+            # Step 3: Automatically wait for transactions to load (including optional pushTAN)
             self._status = "waiting_tan"
             self._step_index = 3
             self._instruction = (
-                "Falls eine Freigabe (pushTAN / Mobile) angefordert wird, bitte jetzt auf dem Handy "
-                "bestätigen und warten, bis die Umsätze geladen sind. Danach auf „Freigabe erledigt – Export starten“ klicken."
+                "Warte auf geladene Umsätze (falls eine pushTAN/Mobile-Freigabe angefordert wird, "
+                "bitte jetzt auf dem Handy bestätigen – der Export startet danach automatisch) …"
             )
-            self._log("info", "Warte auf Freigabe / geladene Umsätze …")
+            self._log("info", "Warte automatisch auf Freigabe / geladene Umsätze …")
             await self._broadcast_state()
 
-            self._continue_event.clear()
-            await self._continue_event.wait()
+            await self._wait_for_transactions_ready(PlaywrightTimeoutError)
+            await self._refresh_page_meta()
+            self._log("info", "Umsätze geladen – starte CSV-Export.")
 
             # Step 4: Export CSV-CAMT V8
             self._status = "exporting"
@@ -507,6 +554,208 @@ class SskmImportSession:
             self._instruction = f"Fehler im SSKM-Import: {exc}"
             self._log("error", f"Fehler: {exc}")
             await self._broadcast_state()
+        finally:
+            self._credentials = None
+
+    @staticmethod
+    def _format_de_date(iso_date: str) -> str:
+        """Convert YYYY-MM-DD to German DD.MM.YYYY format."""
+        parsed = date.fromisoformat(iso_date)
+        return parsed.strftime("%d.%m.%Y")
+
+    async def _fill_and_submit_login(
+        self,
+        creds: KeystoreCredentials,
+        timeout_exc: type[Exception],
+    ) -> None:
+        """Fill SSKM login username and PIN from Windows Keystore and submit."""
+        if self._page is None:
+            return
+
+        user_candidates = [
+            self._page.get_by_label(re.compile(r"Anmeldename|Legitimations-ID|Benutzername", re.IGNORECASE)).first,
+            self._page.locator('input[autocomplete="username"]').first,
+            self._page.locator('input[name*="login" i], input[name*="user" i]').first,
+            self._page.locator('form input[type="text"]:visible').first,
+        ]
+        pass_candidates = [
+            self._page.get_by_label(re.compile(r"PIN|Passwort", re.IGNORECASE)).first,
+            self._page.locator('input[type="password"]:visible').first,
+        ]
+        submit_candidates = [
+            self._page.get_by_role("button", name=re.compile(r"^Anmelden$", re.IGNORECASE)).first,
+            self._page.locator('button[type="submit"]:visible, input[type="submit"]:visible').first,
+        ]
+
+        filled_user = False
+        for loc in user_candidates:
+            try:
+                await loc.wait_for(state="visible", timeout=3000)
+                await loc.fill(creds.username)
+                filled_user = True
+                break
+            except timeout_exc:
+                continue
+
+        filled_pass = False
+        for loc in pass_candidates:
+            try:
+                await loc.wait_for(state="visible", timeout=3000)
+                await loc.fill(creds.password)
+                filled_pass = True
+                break
+            except timeout_exc:
+                continue
+
+        if not (filled_user and filled_pass):
+            self._log(
+                "warn",
+                "Anmelde-Felder konnten nicht automatisch gefunden werden – bitte im Browser einloggen.",
+            )
+            return
+
+        self._log("info", "Anmeldename & PIN aus Keystore eingetragen – sende Login ab …")
+        for btn in submit_candidates:
+            if await self._click_if_visible(btn, timeout_exc, timeout_ms=3000):
+                return
+        with contextlib.suppress(Exception):
+            await self._page.keyboard.press("Enter")
+
+    async def _wait_for_finanzuebersicht(self, timeout_exc: type[Exception]) -> None:
+        """Wait automatically until the Finanzübersicht page and account links are completely loaded."""
+        if self._page is None:
+            return
+        account_link = self._page.get_by_role("link", name=re.compile(r"Privatgiro Online Neu")).first
+        await account_link.wait_for(state="visible", timeout=LOGIN_WAIT_TIMEOUT_MS)
+        with contextlib.suppress(timeout_exc):
+            await self._page.wait_for_load_state("networkidle", timeout=15_000)
+        await asyncio.sleep(0.5)
+
+    async def _select_zeitraum_option(self, pattern: re.Pattern[str], timeout_exc: type[Exception]) -> bool:
+        """Open the SSKM 'Zeitraum' combobox and select the first option matching pattern."""
+        if self._page is None:
+            return False
+        zeitraum = self._page.get_by_role("combobox", name="Zeitraum", exact=True)
+        await zeitraum.click()
+        option = self._page.get_by_role("option", name=pattern).first
+        if await self._click_if_visible(option, timeout_exc, timeout_ms=2000):
+            return True
+        fallback = self._page.get_by_text(pattern).last
+        if await self._click_if_visible(fallback, timeout_exc, timeout_ms=2000):
+            return True
+        await zeitraum.click()
+        return False
+
+    async def _apply_6_month_filter(self, timeout_exc: type[Exception]) -> None:
+        """Select the '6 Monate' timeframe in the SSKM filter panel."""
+        self._log("info", "[4/6] Wähle Zeitraum '6 Monate' und wende Filter an …")
+        await self._select_zeitraum_option(re.compile(r"6 Monate"), timeout_exc)
+
+    async def _apply_delta_filter(self, iso_date_from: str, timeout_exc: type[Exception]) -> None:
+        """Set a custom start date (Delta Import) in the SSKM filter panel, with smart preset fallback."""
+        if self._page is None:
+            return
+        de_from = self._format_de_date(iso_date_from)
+        de_today = date.today().strftime("%d.%m.%Y")
+        self._log("info", f"[4/6] Setze Delta-Filter ab {de_from} …")
+
+        from_candidates = [
+            self._page.get_by_label(re.compile(r"^(Von|Datum von|Zeitraum von)$", re.IGNORECASE)).first,
+            self._page.locator('input[name*="von" i]:visible, input[id*="von" i]:visible').first,
+            self._page.locator('input[placeholder*="TT.MM.JJJJ" i]:visible').first,
+        ]
+        to_candidates = [
+            self._page.get_by_label(re.compile(r"^(Bis|Datum bis|Zeitraum bis)$", re.IGNORECASE)).first,
+            self._page.locator('input[name*="bis" i]:visible, input[id*="bis" i]:visible').first,
+        ]
+
+        async def _find_visible(candidates: list[Any], timeout_ms: int = 1200) -> Any | None:
+            for loc in candidates:
+                try:
+                    await loc.wait_for(state="visible", timeout=timeout_ms)
+                    return loc
+                except timeout_exc:
+                    continue
+            return None
+
+        from_input = await _find_visible(from_candidates, timeout_ms=1000)
+        if from_input is None:
+            with contextlib.suppress(Exception):
+                await self._select_zeitraum_option(
+                    re.compile(r"individuell|benutzerdefiniert|frei|zeitraum wählen|eigener", re.IGNORECASE),
+                    timeout_exc,
+                )
+            from_input = await _find_visible(from_candidates, timeout_ms=2000)
+
+        if from_input is not None:
+            await from_input.click()
+            await from_input.fill(de_from)
+            to_input = await _find_visible(to_candidates, timeout_ms=1000)
+            if to_input is not None:
+                current_to = ""
+                with contextlib.suppress(Exception):
+                    current_to = (await to_input.input_value()).strip()
+                if not current_to:
+                    await to_input.fill(de_today)
+            self._log("info", f"Delta-Datum 'Von' auf {de_from} gesetzt.")
+            return
+
+        # Fallback: choose the shortest matching SSKM preset if custom date inputs are unavailable
+        days = max(0, (date.today() - date.fromisoformat(iso_date_from)).days)
+        if days <= 30:
+            preset_label, preset_re = "30 Tage", re.compile(r"30 Tage|1 Monat", re.IGNORECASE)
+        elif days <= 90:
+            preset_label, preset_re = "90 Tage", re.compile(r"90 Tage|3 Monate", re.IGNORECASE)
+        else:
+            preset_label, preset_re = "6 Monate", re.compile(r"6 Monate", re.IGNORECASE)
+
+        self._log(
+            "warn",
+            f"Kein 'Von'-Datumsfeld gefunden – nutze Zeitraum-Voreinstellung '{preset_label}'.",
+        )
+        if not await self._select_zeitraum_option(preset_re, timeout_exc):
+            await self._select_zeitraum_option(re.compile(r"6 Monate"), timeout_exc)
+
+    async def _wait_for_transactions_ready(self, timeout_exc: type[Exception]) -> None:
+        """Wait until filtered transactions are loaded and 'Exportieren' is clickable (no manual Continue)."""
+        if self._page is None:
+            return
+        await asyncio.sleep(1.5)
+        with contextlib.suppress(timeout_exc):
+            await self._page.wait_for_load_state("networkidle", timeout=10_000)
+
+        export_btn = self._page.get_by_role("button", name="Exportieren", exact=True)
+        tan_indicator = self._page.get_by_text(
+            re.compile(r"pushTAN|Freigabe.*App|Auftrag.*freigeben|Bitte.*bestätigen", re.IGNORECASE)
+        ).first
+
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + TAN_WAIT_TIMEOUT_SECONDS
+        tan_logged = False
+
+        while loop.time() < deadline:
+            tan_visible = False
+            with contextlib.suppress(Exception):
+                tan_visible = await tan_indicator.is_visible()
+            if tan_visible:
+                if not tan_logged:
+                    self._log("info", "pushTAN / Mobile-Freigabe erkannt – warte auf Bestätigung …")
+                    tan_logged = True
+                await asyncio.sleep(1.0)
+                continue
+
+            btn_ready = False
+            with contextlib.suppress(Exception):
+                btn_ready = await export_btn.is_visible() and await export_btn.is_enabled()
+            if btn_ready:
+                with contextlib.suppress(timeout_exc):
+                    await self._page.wait_for_load_state("networkidle", timeout=5_000)
+                await asyncio.sleep(0.5)
+                return
+
+            await asyncio.sleep(0.8)
+
+        raise TimeoutError("Zeitüberschreitung beim Warten auf die geladenen Umsätze / Exportieren-Button.")
 
     async def _start_screencast(self) -> None:
         """Attach a CDP session to stream live JPEG frames of the active page."""

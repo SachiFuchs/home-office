@@ -12,7 +12,12 @@ from typing import Any
 
 from core.cli.table_formatter import TableFormatter
 from core.command_handler import CommandHandler
-from core.constants import SSKM_EXPORT_SCRIPT, VALID_ACCOUNT_TYPES, resolve_home_dir
+from core.constants import (
+    DKB_EXPORT_SCRIPT,
+    SSKM_EXPORT_SCRIPT,
+    VALID_ACCOUNT_TYPES,
+    resolve_home_dir,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -33,7 +38,11 @@ class CliApp:
         handler = CommandHandler(home_dir=home_dir)
 
         if args.command == "etl-sskm" and args.fetch:
-            exit_code = self._run_sskm_fetch(home_dir)
+            exit_code = self._run_export_fetch(home_dir, SSKM_EXPORT_SCRIPT, "SSKM")
+            if exit_code != 0:
+                return exit_code
+        if args.command == "etl-dkb" and args.fetch:
+            exit_code = self._run_export_fetch(home_dir, DKB_EXPORT_SCRIPT, "DKB")
             if exit_code != 0:
                 return exit_code
 
@@ -65,6 +74,7 @@ class CliApp:
         sub = parser.add_subparsers(dest="command", required=True)
         self._add_banking_subparsers(sub, common)
         self._add_docs_subparsers(sub, common)
+        self._add_ins_subparsers(sub, common)
         return parser
 
     @staticmethod
@@ -75,6 +85,12 @@ class CliApp:
         p_etl.add_argument("--fetch", action="store_true", help="Vorab scripts/sskm_export.py starten")
         p_etl.add_argument("--include-pending", action="store_true")
         p_etl.add_argument("--dry-run", action="store_true")
+
+        p_dkb = sub.add_parser("etl-dkb", parents=[common], help="DKB CSV-Umsätze importieren")
+        p_dkb.add_argument("--input", dest="input_path", default=None)
+        p_dkb.add_argument("--fetch", action="store_true", help="Vorab scripts/dkb_export.py starten")
+        p_dkb.add_argument("--include-pending", action="store_true")
+        p_dkb.add_argument("--dry-run", action="store_true")
 
         sub.add_parser("validate", parents=[common], help="Daten in data/banken/ & data/aerzte/ prüfen")
 
@@ -113,6 +129,7 @@ class CliApp:
         p_scan = sub.add_parser("docs-scan", parents=[common], help="Ärzte-Ordner read-only scannen")
         p_scan.add_argument("--source", dest="source_root", default=None)
         p_scan.add_argument("--dry-run", action="store_true")
+        p_scan.add_argument("--reparse", action="store_true", help="Bestehende Arztrechnungen deterministisch neu auslesen")
 
         p_dlist = sub.add_parser("docs-list", parents=[common], help="Ärzte-Dokumente filtern und anzeigen")
         p_dlist.add_argument("--type", dest="doc_type", default=None)
@@ -123,11 +140,32 @@ class CliApp:
         sub.add_parser("docs-stats", parents=[common], help="Ärzte-Dokumente & Rechnungs-Statistik")
 
     @staticmethod
+    def _add_ins_subparsers(sub: Any, common: argparse.ArgumentParser) -> None:
+        """Register Versicherungen CLI subcommands."""
+        p_icfg = sub.add_parser("ins-config", parents=[common], help="Versicherungs-Quellordner anzeigen")
+        p_icfg.add_argument("--provider", default="universa")
+        p_iscan = sub.add_parser("ins-scan", parents=[common], help="Versicherungs-Ordner read-only scannen")
+        p_iscan.add_argument("--provider", default="universa")
+        p_iscan.add_argument("--source", dest="source_root", default=None)
+        p_iscan.add_argument("--dry-run", action="store_true")
+        p_iscan.add_argument("--reparse", action="store_true", help="Bestehende uniVersa-Abrechnungen deterministisch neu auslesen")
+        p_ilist = sub.add_parser("ins-list", parents=[common], help="Versicherungs-Dokumente filtern")
+        p_ilist.add_argument("--provider", default="universa")
+        p_ilist.add_argument("--category", default=None)
+        p_ilist.add_argument("--status", default=None)
+        p_ilist.add_argument("--query", default=None)
+        p_ilist.add_argument("--needs-review", action="store_true", default=None)
+        p_istats = sub.add_parser("ins-stats", parents=[common], help="Versicherungs-Statistik")
+        p_istats.add_argument("--provider", default="universa")
+
+    @staticmethod
     def _build_command_payload(args: argparse.Namespace) -> dict[str, Any]:
         """Translate parsed argparse arguments into a core JSON command dict."""
         cmd = args.command
         if cmd == "etl-sskm":
             return {"command": "ETL_SSKM", "input_path": args.input_path, "include_pending": args.include_pending, "dry_run": args.dry_run}
+        if cmd == "etl-dkb":
+            return {"command": "ETL_DKB", "input_path": args.input_path, "include_pending": args.include_pending, "dry_run": args.dry_run}
         if cmd == "validate":
             return {"command": "VALIDATE"}
         if cmd == "list":
@@ -153,16 +191,30 @@ class CliApp:
         if cmd == "docs-config":
             return {"command": "DOCS_CONFIG"}
         if cmd == "docs-scan":
-            return {"command": "DOCS_SCAN", "source_root": args.source_root, "dry_run": args.dry_run}
+            return {"command": "DOCS_SCAN", "source_root": args.source_root, "dry_run": args.dry_run, "reparse": args.reparse}
         if cmd == "docs-list":
             return {"command": "DOCS_LIST", "doc_type": args.doc_type, "payment_status": args.payment_status, "query": args.query, "needs_review": args.needs_review}
         if cmd == "docs-stats":
             return {"command": "DOCS_STATS"}
+        if cmd == "ins-config":
+            return {"command": "INS_CONFIG", "provider": args.provider}
+        if cmd == "ins-scan":
+            return {
+                "command": "INS_SCAN", "provider": args.provider, "source_root": args.source_root,
+                "dry_run": args.dry_run, "reparse": args.reparse,
+            }
+        if cmd == "ins-list":
+            return {
+                "command": "INS_LIST", "provider": args.provider, "category": args.category,
+                "status": args.status, "query": args.query, "needs_review": args.needs_review,
+            }
+        if cmd == "ins-stats":
+            return {"command": "INS_STATS", "provider": args.provider}
         raise ValueError(f"Unbekannter Subcommand: {cmd}")
 
     def _print_formatted(self, command: str, response: dict[str, Any]) -> None:
         """Print a human-readable response for the given CLI subcommand."""
-        if command == "etl-sskm":
+        if command in ("etl-sskm", "etl-dkb"):
             print(self._formatter.format_etl_result(response))
         elif command == "validate":
             print(self._formatter.format_validate_result(response))
@@ -179,16 +231,19 @@ class CliApp:
         else:
             print(json.dumps(response, indent=2, ensure_ascii=False))
 
-    def _run_sskm_fetch(self, home_dir: Path) -> int:
-        """Invoke scripts/sskm_export.py as a subprocess to download a fresh CSV."""
-        script_path = home_dir / SSKM_EXPORT_SCRIPT
+    def _run_export_fetch(self, home_dir: Path, script_rel: Path, label: str) -> int:
+        """Invoke a bank export script as a subprocess to download a fresh CSV."""
+        script_path = home_dir / script_rel
         if not script_path.exists():
             print(f"Fehler: Export-Skript nicht gefunden: {script_path}", file=sys.stderr)
             return 1
-        logger.info("Running SSKM export script: %s", script_path)
+        logger.info("Running %s export script: %s", label, script_path)
         result = subprocess.run([sys.executable, str(script_path)], check=False)
         if result.returncode != 0:
-            print(f"Fehler: SSKM-Export fehlgeschlagen (Exit-Code {result.returncode})", file=sys.stderr)
+            print(
+                f"Fehler: {label}-Export fehlgeschlagen (Exit-Code {result.returncode})",
+                file=sys.stderr,
+            )
         return result.returncode
 
 

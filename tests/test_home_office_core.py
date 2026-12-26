@@ -212,3 +212,178 @@ def test_cli_end_to_end_commands(tmp_path: Path, capsys: pytest.CaptureFixture[s
 
     assert cli.run(["--home", str(tmp_path), "accounts"]) == 0
     assert "sskm-de77701500001006745002" in capsys.readouterr().out
+
+
+def test_versicherungen_scan_classify_save_stats_and_cli(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Verify uniVersa insurance scan, pre-classification, settlement/contract updates, and CLI."""
+    src_dir = tmp_path / "readonly_universa"
+    (src_dir / "Abrechnungen").mkdir(parents=True)
+    (src_dir / "Vertragsdokumente").mkdir(parents=True)
+    abr_pdf = src_dir / "Abrechnungen" / "erstattung_2026.pdf"
+    ver_pdf = src_dir / "Vertragsdokumente" / "beitragsanpassung_2026.pdf"
+    abr_pdf.write_bytes(b"%PDF-1.4\n%abr-test\n")
+    ver_pdf.write_bytes(b"%PDF-1.4\n%ver-test\n")
+
+    handler = CommandHandler(home_dir=tmp_path)
+    cfg = json.loads(
+        handler.handle(json.dumps({"command": "INS_CONFIG_SAVE", "provider": "universa", "source_root": str(src_dir)}))
+    )
+    assert cfg["ok"] is True and cfg["exists"] is True
+
+    scan = json.loads(handler.handle(json.dumps({"command": "INS_SCAN", "provider": "universa"})))
+    assert scan["ok"] is True and scan["inserted"] == 2
+    assert sorted(p.name for p in src_dir.iterdir()) == ["Abrechnungen", "Vertragsdokumente"]
+
+    listed = json.loads(handler.handle(json.dumps({"command": "INS_LIST", "provider": "universa"})))
+    assert listed["total"] == 2
+    assert listed["by_category"] == {"abrechnung": 1, "vertragsdokument": 1}
+
+    abr_doc = next(d for d in listed["documents"] if d["category"] == "abrechnung")
+    ver_doc = next(d for d in listed["documents"] if d["category"] == "vertragsdokument")
+    assert ver_doc["doc_subtype"] == "beitragsanpassung"
+
+    saved_abr = json.loads(
+        handler.handle(
+            json.dumps({
+                "command": "INS_SAVE",
+                "doc_id": abr_doc["doc_id"],
+                "needs_review": False,
+                "settlement": {
+                    "settlement_number": "ABR-2026-1",
+                    "submitted_amount": 250.00,
+                    "reimbursed_amount": 200.00,
+                    "status": "reimbursed",
+                    "aerzte_doc_id": "doc_0123456789abcdef",
+                    "transaction_id": "txn_0123456789abcdef",
+                },
+            })
+        )
+    )
+    assert saved_abr["ok"] is True
+    assert saved_abr["document"]["settlement"]["own_share"] == 50.0
+
+    saved_ver = json.loads(
+        handler.handle(
+            json.dumps({
+                "command": "INS_SAVE",
+                "doc_id": ver_doc["doc_id"],
+                "needs_review": False,
+                "contract": {
+                    "policy_number": "UV-998877",
+                    "tariff": "uni-top|privat",
+                    "effective_from": "2026-01-01",
+                    "monthly_contribution": 650.50,
+                    "employer_subsidy": 325.25,
+                },
+            })
+        )
+    )
+    assert saved_ver["ok"] is True
+
+    stats = json.loads(handler.handle(json.dumps({"command": "INS_STATS", "provider": "universa"})))
+    assert stats["settlements"]["submitted_total"] == 250.0
+    assert stats["settlements"]["reimbursed_total"] == 200.0
+    assert stats["settlements"]["own_share_total"] == 50.0
+    assert stats["contracts"]["latest_monthly_contribution"] == 650.5
+    assert stats["contracts"]["annual_contribution"] == 7806.0
+
+    val = json.loads(handler.handle(json.dumps({"command": "VALIDATE"})))
+    assert val["ok"] is True
+    assert val["counts"]["insurance_documents"] == 2
+    assert val["counts"]["insurance_needs_review"] == 0
+
+    cli = CliApp()
+    assert cli.run(["--home", str(tmp_path), "ins-stats", "--provider", "universa", "--json"]) == 0
+    cli_stats = json.loads(capsys.readouterr().out)
+    assert cli_stats["contracts"]["latest_monthly_contribution"] == 650.5
+
+
+def test_sync_meta_contract_info_and_aerzte_billing_groups(tmp_path: Path) -> None:
+    """Verify SSKM sync_meta, uniVersa last_scan_at + contract_info, and Aerzte billing_status + group queries."""
+    # 1. SSKM sync_meta updated even on 0-insert duplicate run
+    row = (
+        '"DE77701500001006745002";"18.12.26";"18.12.26";"KARTENZAHLUNG";"Test";'
+        '"";"";"E2E-SYNC";"";"";"";"Shop";"";"";"-12,00";"EUR";"Umsatz gebucht"'
+    )
+    _write_csv(tmp_path / "data" / "sskm_umsaetze_2026-12-18.csv", [row])
+    handler = CommandHandler(home_dir=tmp_path)
+
+    r1 = json.loads(handler.handle(json.dumps({"command": "ETL_SSKM"})))
+    assert r1["ok"] is True and r1["synced_at"] is not None
+    sync_meta_path = tmp_path / "data" / "banken" / "sync_meta.json"
+    assert sync_meta_path.exists()
+    r2 = json.loads(handler.handle(json.dumps({"command": "ETL_SSKM"})))
+    assert r2["inserted"] == 0 and r2["synced_at"] is not None
+
+    # 2. uniVersa last_scan_at + contract_info persistence + derived values
+    uv_dir = tmp_path / "uv_src"
+    (uv_dir / "Vertragsdokumente").mkdir(parents=True)
+    (uv_dir / "Vertragsdokumente" / "beitragsanpassung_2026.pdf").write_bytes(b"%PDF-1.4\n%uv\n")
+    handler.handle(json.dumps({"command": "INS_CONFIG_SAVE", "provider": "universa", "source_root": str(uv_dir)}))
+    scan = json.loads(handler.handle(json.dumps({"command": "INS_SCAN", "provider": "universa"})))
+    assert scan["ok"] is True and scan["last_scan_at"] is not None
+
+    cfg = json.loads(handler.handle(json.dumps({"command": "INS_CONFIG", "provider": "universa"})))
+    assert cfg["last_scan_at"] is not None
+
+    ver_doc = json.loads(handler.handle(json.dumps({"command": "INS_LIST", "provider": "universa"})))["documents"][0]
+    handler.handle(
+        json.dumps({
+            "command": "INS_SAVE",
+            "doc_id": ver_doc["doc_id"],
+            "contract": {"policy_number": "UV-4711", "tariff": "uni-top", "monthly_contribution": 510.0},
+        })
+    )
+    saved_ci = json.loads(
+        handler.handle(
+            json.dumps({
+                "command": "INS_CONTRACT_SAVE",
+                "provider": "universa",
+                "policy_number": "UV-4711",
+                "policyholder": "Max Mustermann",
+                "tariff": "uni-top|privat",
+                "contract_start": "2020-01-01",
+                "monthly_contribution": 510.0,
+                "employer_subsidy": 255.0,
+                "deductible": 600.0,
+                "payment_interval": "monthly",
+            })
+        )
+    )
+    assert saved_ci["ok"] is True
+    assert saved_ci["contract_info"]["policy_number"] == "UV-4711"
+
+    got_ci = json.loads(handler.handle(json.dumps({"command": "INS_CONTRACT_GET", "provider": "universa"})))
+    assert got_ci["contract_info"]["policyholder"] == "Max Mustermann"
+    assert got_ci["derived"]["latest_monthly_contribution"] == 510.0
+    assert got_ci["derived"]["document_count"] == 1
+
+    # 3. Aerzte multi-type filter, by_group counts, and billing_status
+    aerzte_dir = tmp_path / "aerzte_src"
+    aerzte_dir.mkdir()
+    for name in ("rechnung.pdf", "rezept.pdf", "labor.pdf", "brief.pdf", "sonstiges.pdf"):
+        (aerzte_dir / name).write_bytes(f"%PDF-1.4\n%{name}\n".encode("ascii"))
+    handler.handle(json.dumps({"command": "DOCS_CONFIG_SAVE", "source_root": str(aerzte_dir)}))
+    handler.handle(json.dumps({"command": "DOCS_SCAN"}))
+
+    all_docs = json.loads(handler.handle(json.dumps({"command": "DOCS_LIST"})))["documents"]
+    by_name = {d["filename"]: d["doc_id"] for d in all_docs}
+    handler.handle(json.dumps({"command": "DOCS_SAVE", "doc_id": by_name["rechnung.pdf"], "doc_type": "invoice", "billing_status": "submitted", "billing_reference": "ABR-1"}))
+    handler.handle(json.dumps({"command": "DOCS_SAVE", "doc_id": by_name["rezept.pdf"], "doc_type": "prescription", "billing_status": "not_submitted"}))
+    handler.handle(json.dumps({"command": "DOCS_SAVE", "doc_id": by_name["labor.pdf"], "doc_type": "lab_result"}))
+    handler.handle(json.dumps({"command": "DOCS_SAVE", "doc_id": by_name["brief.pdf"], "doc_type": "report"}))
+
+    befunde = json.loads(handler.handle(json.dumps({"command": "DOCS_LIST", "doc_type": "report,lab_result"})))
+    assert befunde["total"] == 2
+    assert befunde["by_group"] == {"rechnungen": 1, "rezepte": 1, "befunde": 2, "sonst": 1}
+
+    sonst = json.loads(handler.handle(json.dumps({"command": "DOCS_LIST", "doc_type": "other,certificate,insurance_letter,unset"})))
+    assert sonst["total"] == 1 and sonst["documents"][0]["filename"] == "sonstiges.pdf"
+
+    submitted = json.loads(handler.handle(json.dumps({"command": "DOCS_LIST", "billing_status": "submitted"})))
+    assert submitted["total"] == 1 and submitted["documents"][0]["billing_reference"] == "ABR-1"
+
+    val = json.loads(handler.handle(json.dumps({"command": "VALIDATE"})))
+    assert val["ok"] is True

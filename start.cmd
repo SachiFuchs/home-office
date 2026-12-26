@@ -80,7 +80,7 @@ exit /b %ERRORLEVEL%
 
 :do_restart
 call :stop_server
-powershell -NoProfile -Command "Start-Sleep -Seconds 1"
+powershell -NoProfile -Command "$deadline = (Get-Date).AddSeconds(5); while ((Get-Date) -lt $deadline) { if (-not (Get-NetTCPConnection -LocalPort %PORT% -State Listen -ErrorAction SilentlyContinue)) { break }; Start-Sleep -Milliseconds 200 }"
 call :start_server
 exit /b %ERRORLEVEL%
 
@@ -116,22 +116,19 @@ exit /b 0
 :start_server
 set "EXISTING_PID="
 for /f "usebackq delims=" %%a in (`powershell -NoProfile -Command "Get-NetTCPConnection -LocalPort %PORT% -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty OwningProcess"`) do set "EXISTING_PID=%%a"
-if defined EXISTING_PID (
-    echo Server is already running on port %PORT% ^(PID %EXISTING_PID%^). Use -restart to restart.
-    exit /b 1
-)
+if defined EXISTING_PID goto :already_running
+
+del /f /q "%PID_FILE%" >nul 2>&1
+powershell -NoProfile -Command "$p = Start-Process -FilePath '%PYTHON%' -ArgumentList '-m','uvicorn','web.app:app','--host','127.0.0.1','--port','%PORT%' -WorkingDirectory '%WORKDIR%' -WindowStyle Hidden -RedirectStandardOutput '%LOG_OUT%' -RedirectStandardError '%LOG_ERR%' -PassThru; if ($p) { Set-Content -Path '%PID_FILE%' -Value $p.Id -Encoding ASCII }"
 
 set "NEW_PID="
-for /f "usebackq delims=" %%a in (`powershell -NoProfile -Command "$p = Start-Process -FilePath '%PYTHON%' -ArgumentList '-m','uvicorn','web.app:app','--host','127.0.0.1','--port','%PORT%' -WorkingDirectory '%WORKDIR%' -WindowStyle Hidden -RedirectStandardOutput '%LOG_OUT%' -RedirectStandardError '%LOG_ERR%' -PassThru; $p.Id"`) do set "NEW_PID=%%a"
-
+if exist "%PID_FILE%" set /p NEW_PID=<"%PID_FILE%"
 if not defined NEW_PID (
     echo Failed to launch server process.
     exit /b 1
 )
 
-echo %NEW_PID%>"%PID_FILE%"
-powershell -NoProfile -Command "Start-Sleep -Seconds 1"
-powershell -NoProfile -Command "if (Get-Process -Id %NEW_PID% -ErrorAction SilentlyContinue) { exit 0 } else { exit 1 }"
+powershell -NoProfile -Command "$deadline = (Get-Date).AddSeconds(15); while ((Get-Date) -lt $deadline) { if (Get-NetTCPConnection -LocalPort %PORT% -State Listen -ErrorAction SilentlyContinue) { exit 0 }; if (-not (Get-Process -Id %NEW_PID% -ErrorAction SilentlyContinue)) { exit 1 }; Start-Sleep -Milliseconds 250 }; if (Get-Process -Id %NEW_PID% -ErrorAction SilentlyContinue) { exit 0 } else { exit 1 }"
 if errorlevel 1 (
     echo Failed to start server. Check logs:
     echo   %LOG_ERR%
@@ -143,3 +140,12 @@ echo Server started on http://127.0.0.1:%PORT% (PID %NEW_PID%).
 echo Logs: %LOG_OUT%
 echo       %LOG_ERR%
 exit /b 0
+
+:already_running
+echo.
+echo Hinweis: Der Server laeuft bereits auf http://127.0.0.1:%PORT% (PID %EXISTING_PID%).
+echo Zum Neustarten bitte "%~nx0 -restart" verwenden.
+echo.
+powershell -NoProfile -Command "$c = (Get-CimInstance Win32_Process -Filter ('ProcessId=' + $PID)).ParentProcessId; $gp = (Get-CimInstance Win32_Process -Filter ('ProcessId=' + $c)).ParentProcessId; if ((Get-Process -Id $gp -ErrorAction SilentlyContinue).ProcessName -eq 'explorer') { exit 0 } else { exit 1 }" >nul 2>&1
+if not errorlevel 1 pause
+exit /b 1

@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Home-Office</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png" />
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
+  <link rel="manifest" href="/static/site.webmanifest" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
@@ -16,69 +21,397 @@
           <span class="brand-badge">Core</span>
         </div>
         <div class="nav-scroll">
-          <div class="nav-group" data-group="banken">
-            <button type="button" class="nav-group-toggle" data-toggle="banken" aria-expanded="true">
-              <span class="chevron">▾</span>
-              <span class="nav-group-label">Banken</span>
-            </button>
-            <div class="nav-group-body" id="nav-group-banken">
-              <div class="nav-subgroup">
-                <button type="button" class="nav-subgroup-toggle" data-toggle="konten" aria-expanded="true">
+          <!-- 1. Banken -->
+          <div class="nav-tree-group" data-group="banken">
+            <div class="nav-tree-row nav-level-1">
+              <button type="button" class="nav-chevron-btn" data-toggle="banken" aria-expanded="true" title="Banken auf-/zuklappen">
+                <span class="chevron">▾</span>
+              </button>
+              <button type="button" class="nav-item nav-item-group" id="nav-banken" data-nav="banken">
+                <span class="nav-item-main">
+                  <span class="nav-item-text">Banken</span>
+                </span>
+                <span class="nav-badge" id="nav-banken-count">2</span>
+              </button>
+            </div>
+            <div class="nav-branch" id="nav-branch-banken">
+              <!-- SSKM -->
+              <div class="nav-tree-row nav-level-2">
+                <button type="button" class="nav-chevron-btn" data-toggle="sskm" aria-expanded="true" title="SSKM auf-/zuklappen">
                   <span class="chevron">▾</span>
-                  <span>Konten</span>
                 </button>
-                <div class="nav-items" id="nav-accounts-list">
-                  <!-- Dynamisch gefüllt -->
+                <button type="button" class="nav-item" id="nav-bank-sskm" data-nav="bank-sskm">
+                  <span class="nav-item-main">
+                    <span class="nav-dot dot-bank"></span>
+                    <span class="nav-item-text">SSKM</span>
+                  </span>
+                  <span class="nav-item-right">
+                    <span class="nav-warn-icon" id="nav-sskm-warn" hidden title="SSKM-Daten älter als 1 Tag – bitte aktualisieren">⚠</span>
+                    <span class="nav-badge" id="nav-sskm-acc-count">0</span>
+                  </span>
+                </button>
+              </div>
+              <div class="nav-branch" id="nav-branch-sskm">
+                <div class="nav-tree-row nav-level-3">
+                  <button type="button" class="nav-item" id="nav-sskm-umsaetze" data-nav="sskm-umsaetze">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-all"></span>
+                      <span class="nav-item-text">Umsätze</span>
+                    </span>
+                    <span class="nav-badge" id="nav-sskm-txns-count">0</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- DKB -->
+              <div class="nav-tree-row nav-level-2">
+                <button type="button" class="nav-chevron-btn" data-toggle="dkb" aria-expanded="true" title="DKB auf-/zuklappen">
+                  <span class="chevron">▾</span>
+                </button>
+                <button type="button" class="nav-item" id="nav-bank-dkb" data-nav="bank-dkb">
+                  <span class="nav-item-main">
+                    <span class="nav-dot dot-bank"></span>
+                    <span class="nav-item-text">DKB</span>
+                  </span>
+                  <span class="nav-item-right">
+                    <span class="nav-warn-icon" id="nav-dkb-warn" hidden title="DKB-Daten älter als 1 Tag – bitte aktualisieren">⚠</span>
+                    <span class="nav-badge" id="nav-dkb-acc-count">0</span>
+                  </span>
+                </button>
+              </div>
+              <div class="nav-branch" id="nav-branch-dkb">
+                <div class="nav-tree-row nav-level-3">
+                  <button type="button" class="nav-item" id="nav-dkb-umsaetze" data-nav="dkb-umsaetze">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-all"></span>
+                      <span class="nav-item-text">Umsätze</span>
+                    </span>
+                    <span class="nav-badge" id="nav-dkb-txns-count">0</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- PayPal -->
+              <div class="nav-tree-row nav-level-2">
+                <button type="button" class="nav-chevron-btn" data-toggle="paypal" aria-expanded="true" title="PayPal auf-/zuklappen">
+                  <span class="chevron">▾</span>
+                </button>
+                <button type="button" class="nav-item" id="nav-bank-paypal" data-nav="bank-paypal">
+                  <span class="nav-item-main">
+                    <span class="nav-dot dot-bank"></span>
+                    <span class="nav-item-text">PayPal</span>
+                  </span>
+                  <span class="nav-item-right">
+                    <span class="nav-warn-icon" id="nav-paypal-warn" hidden title="PayPal-Daten älter als 1 Tag – bitte aktualisieren">⚠</span>
+                    <span class="nav-badge" id="nav-paypal-acc-count">0</span>
+                  </span>
+                </button>
+              </div>
+              <div class="nav-branch" id="nav-branch-paypal">
+                <div class="nav-tree-row nav-level-3">
+                  <button type="button" class="nav-item" id="nav-paypal-umsaetze" data-nav="paypal-umsaetze">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-all"></span>
+                      <span class="nav-item-text">Umsätze</span>
+                    </span>
+                    <span class="nav-badge" id="nav-paypal-txns-count">0</span>
+                  </button>
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="nav-group" data-group="import">
-            <button type="button" class="nav-group-toggle" data-toggle="import" aria-expanded="true">
-              <span class="chevron">▾</span>
-              <span class="nav-group-label">Import</span>
-            </button>
-            <div class="nav-group-body" id="nav-group-import">
-              <div class="nav-items">
-                <button type="button" class="nav-item" id="nav-import-sskm" data-view="import-sskm">
+          <!-- 2. Versicherungen -->
+          <div class="nav-tree-group" data-group="versicherungen">
+            <div class="nav-tree-row nav-level-1">
+              <button type="button" class="nav-chevron-btn" data-toggle="versicherungen" aria-expanded="true" title="Versicherungen auf-/zuklappen">
+                <span class="chevron">▾</span>
+              </button>
+              <button type="button" class="nav-item nav-item-group" id="nav-versicherungen" data-nav="versicherungen">
+                <span class="nav-item-main">
+                  <span class="nav-item-text">Versicherungen</span>
+                </span>
+                <span class="nav-badge" id="nav-versicherungen-count">8</span>
+              </button>
+            </div>
+            <div class="nav-branch" id="nav-branch-versicherungen">
+              <!-- Krankenversicherungen -->
+              <div class="nav-tree-row nav-level-2">
+                <button type="button" class="nav-chevron-btn" data-toggle="ins-kranken" aria-expanded="true" title="Krankenversicherungen auf-/zuklappen">
+                  <span class="chevron">▾</span>
+                </button>
+                <button type="button" class="nav-item" id="nav-ins-group-kranken" data-nav="ins-group-kranken">
+                  <span class="nav-item-main">
+                    <span class="nav-dot dot-ins"></span>
+                    <span class="nav-item-text">Krankenversicherungen</span>
+                  </span>
+                  <span class="nav-badge" id="nav-ins-kranken-count">1</span>
+                </button>
+              </div>
+              <div class="nav-branch" id="nav-branch-ins-kranken">
+                <!-- uniVersa -->
+                <div class="nav-tree-row nav-level-3 nav-has-chevron">
+                  <button type="button" class="nav-chevron-btn" data-toggle="universa" aria-expanded="true" title="uniVersa auf-/zuklappen">
+                    <span class="chevron">▾</span>
+                  </button>
+                  <button type="button" class="nav-item" id="nav-ins-universa" data-nav="ins-universa">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-ins"></span>
+                      <span class="nav-item-text">uniVersa</span>
+                    </span>
+                    <span class="nav-item-right">
+                      <span class="nav-warn-icon" id="nav-universa-warn" hidden title="uniVersa-Daten älter als 1 Tag – bitte aktualisieren">⚠</span>
+                      <span class="nav-badge" id="nav-universa-total-count">0</span>
+                    </span>
+                  </button>
+                </div>
+                <div class="nav-branch" id="nav-branch-universa">
+                  <div class="nav-tree-row nav-level-4">
+                    <button type="button" class="nav-item" id="nav-universa-vertrag" data-nav="universa-vertrag">
+                      <span class="nav-item-main">
+                        <span class="nav-dot dot-ins-meta"></span>
+                        <span class="nav-item-text">Vertrag</span>
+                      </span>
+                    </button>
+                  </div>
+                  <div class="nav-tree-row nav-level-4">
+                    <button type="button" class="nav-item" id="nav-universa-abrechnungen" data-ins-provider="universa" data-ins-category="abrechnung">
+                      <span class="nav-item-main">
+                        <span class="nav-dot dot-ins"></span>
+                        <span class="nav-item-text">Abrechnungen</span>
+                      </span>
+                      <span class="nav-badge" id="nav-universa-abr-count">0</span>
+                    </button>
+                  </div>
+                  <div class="nav-tree-row nav-level-4">
+                    <button type="button" class="nav-item" id="nav-universa-vertragsdokumente" data-ins-provider="universa" data-ins-category="vertragsdokument">
+                      <span class="nav-item-main">
+                        <span class="nav-dot dot-ins-contract"></span>
+                        <span class="nav-item-text">Vertrags-Infos</span>
+                      </span>
+                      <span class="nav-badge" id="nav-universa-ver-count">0</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sachversicherungen -->
+              <div class="nav-tree-row nav-level-2">
+                <button type="button" class="nav-chevron-btn" data-toggle="ins-sach" aria-expanded="true" title="Sachversicherungen auf-/zuklappen">
+                  <span class="chevron">▾</span>
+                </button>
+                <button type="button" class="nav-item" id="nav-ins-group-sach" data-nav="ins-group-sach">
+                  <span class="nav-item-main">
+                    <span class="nav-dot dot-ins-contract"></span>
+                    <span class="nav-item-text">Sachversicherungen</span>
+                  </span>
+                  <span class="nav-badge" id="nav-ins-sach-count">1</span>
+                </button>
+              </div>
+              <div class="nav-branch" id="nav-branch-ins-sach">
+                <!-- HUK Coburg (später) -->
+                <div class="nav-tree-row nav-level-3">
+                  <button type="button" class="nav-item nav-item-placeholder" id="nav-ins-huk" data-nav="ins-huk">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-muted"></span>
+                      <span class="nav-item-text">HUK Coburg</span>
+                    </span>
+                    <span class="nav-badge nav-badge-muted">Später</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Lebens- und Rentenversicherungen -->
+              <div class="nav-tree-row nav-level-2">
+                <button type="button" class="nav-chevron-btn" data-toggle="ins-leben" aria-expanded="true" title="Lebens- und Rentenversicherungen auf-/zuklappen">
+                  <span class="chevron">▾</span>
+                </button>
+                <button type="button" class="nav-item" id="nav-ins-group-leben" data-nav="ins-group-leben">
+                  <span class="nav-item-main">
+                    <span class="nav-dot dot-ins-meta"></span>
+                    <span class="nav-item-text" title="Lebens- und Rentenversicherungen">Lebens- &amp; Rentenvers.</span>
+                  </span>
+                  <span class="nav-badge" id="nav-ins-leben-count">6</span>
+                </button>
+              </div>
+              <div class="nav-branch" id="nav-branch-ins-leben">
+                <div class="nav-tree-row nav-level-3">
+                  <button type="button" class="nav-item" id="nav-ins-standard-life" data-nav="ins-standard-life">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-ins-meta"></span>
+                      <span class="nav-item-text">Standard Life</span>
+                    </span>
+                    <span class="nav-item-right">
+                      <span class="nav-warn-icon" id="nav-standard-life-warn" hidden title="Standard-Life-Daten älter als 1 Tag – bitte aktualisieren">⚠</span>
+                      <span class="nav-badge" id="nav-standard-life-badge">–</span>
+                    </span>
+                  </button>
+                </div>
+                <div class="nav-tree-row nav-level-3">
+                  <button type="button" class="nav-item" id="nav-ins-bmw-altersvorsorge" data-nav="ins-bmw-altersvorsorge">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-ins-meta"></span>
+                      <span class="nav-item-text">BMW Altersvorsorge</span>
+                    </span>
+                    <span class="nav-item-right">
+                      <span class="nav-badge" id="nav-bmw-altersvorsorge-badge">–</span>
+                    </span>
+                  </button>
+                </div>
+                <div class="nav-tree-row nav-level-3">
+                  <button type="button" class="nav-item" id="nav-ins-allianz" data-nav="ins-allianz">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-ins-meta"></span>
+                      <span class="nav-item-text">Allianz</span>
+                    </span>
+                    <span class="nav-item-right">
+                      <span class="nav-badge" id="nav-allianz-badge">–</span>
+                    </span>
+                  </button>
+                </div>
+                <div class="nav-tree-row nav-level-3">
+                  <button type="button" class="nav-item" id="nav-ins-rentenversicherung-bfa" data-nav="ins-rentenversicherung-bfa">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-ins-meta"></span>
+                      <span class="nav-item-text" title="Rentenversicherung (BfA)">Rentenversicherung (BfA)</span>
+                    </span>
+                    <span class="nav-item-right">
+                      <span class="nav-badge" id="nav-rentenversicherung-bfa-badge">–</span>
+                    </span>
+                  </button>
+                </div>
+                <div class="nav-tree-row nav-level-3">
+                  <button type="button" class="nav-item nav-item-placeholder" id="nav-ins-landwirtschaftliche-bg" data-nav="ins-landwirtschaftliche-bg">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-muted"></span>
+                      <span class="nav-item-text" title="Landwirtschaftliche Berufsgenossenschaft">Landw. Berufsgenoss.</span>
+                    </span>
+                    <span class="nav-badge nav-badge-muted">Später</span>
+                  </button>
+                </div>
+                <div class="nav-tree-row nav-level-3">
+                  <button type="button" class="nav-item nav-item-placeholder" id="nav-ins-bvv" data-nav="ins-bvv">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-muted"></span>
+                      <span class="nav-item-text" title="BVV Bankenversicherungsverein">BVV Bankenvers.</span>
+                    </span>
+                    <span class="nav-badge nav-badge-muted">Später</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Ärzte -->
+          <div class="nav-tree-group" data-group="aerzte">
+            <div class="nav-tree-row nav-level-1">
+              <button type="button" class="nav-chevron-btn" data-toggle="aerzte" aria-expanded="true" title="Ärzte auf-/zuklappen">
+                <span class="chevron">▾</span>
+              </button>
+              <button type="button" class="nav-item nav-item-group" id="nav-aerzte" data-aerzte-group="all">
+                <span class="nav-item-main">
+                  <span class="nav-item-text">Ärzte</span>
+                </span>
+                <span class="nav-badge" id="nav-aerzte-all-count">0</span>
+              </button>
+            </div>
+            <div class="nav-branch" id="nav-branch-aerzte">
+              <div class="nav-tree-row nav-level-2 nav-no-chevron">
+                <button type="button" class="nav-item" id="nav-aerzte-rechnungen" data-aerzte-group="rechnungen">
+                  <span class="nav-item-main">
+                    <span class="nav-dot dot-warn"></span>
+                    <span class="nav-item-text">Rechnungen</span>
+                  </span>
+                  <span class="nav-badge" id="nav-aerzte-rechnungen-count">0</span>
+                </button>
+              </div>
+              <div class="nav-tree-row nav-level-2 nav-no-chevron">
+                <button type="button" class="nav-item" id="nav-aerzte-rezepte" data-aerzte-group="rezepte">
                   <span class="nav-item-main">
                     <span class="nav-dot dot-import"></span>
-                    <span class="nav-item-text">SSKM</span>
+                    <span class="nav-item-text">Rezepte</span>
                   </span>
-                  <span class="nav-badge" id="nav-sskm-badge">Bereit</span>
+                  <span class="nav-badge" id="nav-aerzte-rezepte-count">0</span>
+                </button>
+              </div>
+              <div class="nav-tree-row nav-level-2 nav-no-chevron">
+                <button type="button" class="nav-item" id="nav-aerzte-medikamente" data-nav="aerzte-medikamente">
+                  <span class="nav-item-main">
+                    <span class="nav-dot dot-import"></span>
+                    <span class="nav-item-text">Medikamente</span>
+                  </span>
+                  <span class="nav-badge" id="nav-aerzte-medikamente-count">0</span>
+                </button>
+              </div>
+              <div class="nav-tree-row nav-level-2 nav-no-chevron">
+                <button type="button" class="nav-item" id="nav-aerzte-befunde" data-aerzte-group="befunde">
+                  <span class="nav-item-main">
+                    <span class="nav-dot dot-aerzte"></span>
+                    <span class="nav-item-text">Arztbriefe / Labor</span>
+                  </span>
+                  <span class="nav-badge" id="nav-aerzte-befunde-count">0</span>
+                </button>
+              </div>
+              <div class="nav-tree-row nav-level-2 nav-no-chevron">
+                <button type="button" class="nav-item" id="nav-aerzte-labor-auswertung" data-nav="aerzte-labor">
+                  <span class="nav-item-main">
+                    <span class="nav-dot dot-aerzte"></span>
+                    <span class="nav-item-text">Auswertung Labor</span>
+                  </span>
+                  <span class="nav-badge" id="nav-aerzte-labor-count">0</span>
+                </button>
+              </div>
+              <div class="nav-tree-row nav-level-2 nav-no-chevron">
+                <button type="button" class="nav-item" id="nav-aerzte-sonst" data-aerzte-group="sonst">
+                  <span class="nav-item-main">
+                    <span class="nav-dot dot-review"></span>
+                    <span class="nav-item-text">Sonst</span>
+                  </span>
+                  <span class="nav-badge" id="nav-aerzte-sonst-count">0</span>
                 </button>
               </div>
             </div>
           </div>
 
-          <div class="nav-group" data-group="aerzte">
-            <button type="button" class="nav-group-toggle" data-toggle="aerzte" aria-expanded="true">
-              <span class="chevron">▾</span>
-              <span class="nav-group-label">Ärzte &amp; Dokumente</span>
-            </button>
-            <div class="nav-group-body" id="nav-group-aerzte">
-              <div class="nav-items">
-                <button type="button" class="nav-item" id="nav-aerzte-all" data-aerzte-preset="all">
+          <!-- 4. Scan / Index Client -->
+          <div class="nav-tree-group" data-group="index-client">
+            <div class="nav-tree-row nav-level-1">
+              <button type="button" class="nav-chevron-btn" data-toggle="index-client" aria-expanded="true" title="Scan / Index auf-/zuklappen">
+                <span class="chevron">▾</span>
+              </button>
+              <button type="button" class="nav-item nav-item-group" id="nav-index-root" data-nav="index-inbox">
+                <span class="nav-item-main">
+                  <span class="nav-item-text">Scan / Index</span>
+                </span>
+                <span class="nav-badge" id="nav-index-total-count">0</span>
+              </button>
+            </div>
+            <div class="nav-branch" id="nav-branch-index-client">
+              <div class="nav-tree-row nav-level-2 nav-no-chevron">
+                <button type="button" class="nav-item" id="nav-index-inbox" data-nav="index-inbox">
+                  <span class="nav-item-main">
+                    <span class="nav-dot dot-import"></span>
+                    <span class="nav-item-text">Posteingang</span>
+                  </span>
+                  <span class="nav-badge" id="nav-index-inbox-count">0</span>
+                </button>
+              </div>
+              <div class="nav-tree-row nav-level-2 nav-no-chevron">
+                <button type="button" class="nav-item" id="nav-index-history" data-nav="index-history">
                   <span class="nav-item-main">
                     <span class="nav-dot dot-aerzte"></span>
-                    <span class="nav-item-text">Alle Dokumente</span>
+                    <span class="nav-item-text">Verlauf / Index</span>
                   </span>
-                  <span class="nav-badge" id="nav-aerzte-count">0</span>
+                  <span class="nav-badge" id="nav-index-history-count">0</span>
                 </button>
-                <button type="button" class="nav-item" id="nav-aerzte-open" data-aerzte-preset="open">
+              </div>
+              <div class="nav-tree-row nav-level-2 nav-no-chevron">
+                <button type="button" class="nav-item" id="nav-index-rules" data-nav="index-rules">
                   <span class="nav-item-main">
                     <span class="nav-dot dot-warn"></span>
-                    <span class="nav-item-text">Offene Rechnungen</span>
+                    <span class="nav-item-text">Regeln &amp; Ordner</span>
                   </span>
-                  <span class="nav-badge" id="nav-aerzte-open-count">0</span>
-                </button>
-                <button type="button" class="nav-item" id="nav-aerzte-review" data-aerzte-preset="review">
-                  <span class="nav-item-main">
-                    <span class="nav-dot dot-review"></span>
-                    <span class="nav-item-text">Zur Prüfung</span>
-                  </span>
-                  <span class="nav-badge" id="nav-aerzte-review-count">0</span>
+                  <span class="nav-badge" id="nav-index-rules-count">0</span>
                 </button>
               </div>
             </div>
@@ -90,41 +423,92 @@
 
       <!-- Liste (mitte) -->
       <section class="pane list-pane" id="list-pane" aria-label="Liste">
-        <!-- Ansicht: Alle Konten (Übersicht) -->
-        <div class="pane-view" id="list-view-all-accounts">
+        <!-- Ansicht: Banken (Liste) -->
+        <div class="pane-view" id="list-view-banken">
           <div class="pane-header list-header">
             <div class="list-header-title">
-              <h1>Alle Konten</h1>
-              <span class="subtitle" id="all-accounts-subtitle">Kontenübersicht</span>
+              <h1>Banken</h1>
+              <span class="subtitle" id="banks-subtitle">Übersicht aller angebundenen &amp; geplanten Banken</span>
             </div>
           </div>
 
-          <div class="accounts-table-wrap" id="all-accounts-list">
-            <div class="empty-state">Lade Konten …</div>
+          <div class="accounts-table-wrap" id="banks-list">
+            <div class="empty-state">Lade Banken …</div>
           </div>
 
-          <div class="summary-bar summary-bar-3" id="all-accounts-summary-bar">
+          <div class="summary-bar summary-bar-3" id="banks-summary-bar">
             <div class="summary-item">
               <span class="summary-label">Konten</span>
-              <strong class="summary-value" id="all-acc-sum-count">0</strong>
+              <strong class="summary-value" id="banks-sum-count">0</strong>
             </div>
             <div class="summary-item">
               <span class="summary-label">Buchungen</span>
-              <strong class="summary-value" id="all-acc-sum-txns">0</strong>
+              <strong class="summary-value" id="banks-sum-txns">0</strong>
             </div>
             <div class="summary-item">
               <span class="summary-label">Gesamt-Kontostand</span>
-              <strong class="summary-value" id="all-acc-sum-balance">0,00 €</strong>
+              <strong class="summary-value" id="banks-sum-balance">0,00 €</strong>
             </div>
           </div>
         </div>
 
-        <!-- Ansicht: Konten / Buchungen -->
+        <!-- Ansicht: Bank Übersicht (SSKM / DKB) -->
+        <div class="pane-view" id="list-view-sskm-overview" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1 id="sskm-overview-title">SSKM · Übersicht</h1>
+              <span class="subtitle" id="sskm-overview-subtitle">Stadtsparkasse München</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-sskm-quick-import">↓ Import</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-sskm-quick-txns">Umsätze →</button>
+            </div>
+          </div>
+
+          <div class="overview-scroll">
+            <div class="freshness-banner" id="sskm-freshness-banner"></div>
+            <div class="kpi-grid" id="sskm-overview-kpis"></div>
+
+            <div class="card">
+              <div class="card-title">Schnellaufrufe</div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-sskm-card-import">SSKM-Import (Live-Browser / CSV)</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-sskm-card-txns">Alle SSKM-Umsätze anzeigen</button>
+              </div>
+            </div>
+
+            <div class="card card-table">
+              <div class="card-header-inline">
+                <span class="card-title" id="sskm-overview-card-title">SSKM Konten &amp; Kontostand</span>
+              </div>
+              <div class="accounts-table-inline" id="sskm-accounts-table-wrap">
+                <div class="empty-state">Lade Konten …</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="summary-bar summary-bar-3" id="sskm-overview-summary-bar">
+            <div class="summary-item">
+              <span class="summary-label" id="sskm-sum-accounts-label">SSKM Konten</span>
+              <strong class="summary-value" id="sskm-sum-accounts">0</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Buchungen</span>
+              <strong class="summary-value" id="sskm-sum-txns">0</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Gesamt-Kontostand</span>
+              <strong class="summary-value" id="sskm-sum-balance">0,00 €</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ansicht: SSKM Umsätze (alle SSKM Konten) -->
         <div class="pane-view" id="list-view-accounts" hidden>
           <div class="pane-header list-header">
             <div class="list-header-title">
-              <h1 id="accounts-view-title">Alle Konten</h1>
-              <span class="subtitle" id="accounts-view-subtitle">Buchungsübersicht</span>
+              <h1 id="accounts-view-title">SSKM · Umsätze</h1>
+              <span class="subtitle" id="accounts-view-subtitle">Alle SSKM Konten</span>
             </div>
             <button type="button" class="btn btn-ghost btn-sm" id="btn-edit-active-account" hidden title="Konto umbenennen / bearbeiten">
               ✎ Konto
@@ -135,12 +519,17 @@
           <div class="filter-bar" id="txn-filter-bar">
             <div class="filter-row">
               <input type="search" id="filter-query" placeholder="Suche (Gegenpartei, Verwendungszweck, Art) …" />
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-filter-reset" title="Filter zurücksetzen">Zurücksetzen</button>
+            </div>
+            <div class="filter-row filter-row-2">
+              <select id="filter-account" title="Konto filtern">
+                <option value="">Alle SSKM-Konten</option>
+              </select>
               <select id="filter-status" title="Buchungsstatus">
                 <option value="">Alle Status</option>
                 <option value="booked">Gebucht</option>
                 <option value="pending">Vorgemerkt</option>
               </select>
-              <button type="button" class="btn btn-ghost btn-sm" id="btn-filter-reset" title="Filter zurücksetzen">Zurücksetzen</button>
             </div>
             <div class="filter-row filter-row-compact">
               <label class="filter-field">
@@ -188,24 +577,103 @@
           </div>
         </div>
 
-        <!-- Ansicht: Import / SSKM -->
+        <!-- Ansicht: Import / Bank (SSKM / DKB) -->
         <div class="pane-view" id="list-view-import" hidden>
           <div class="pane-header list-header">
             <div class="list-header-title">
-              <h1>Import · SSKM</h1>
-              <span class="subtitle">Stadtsparkasse München (CSV-CAMT V8)</span>
+              <h1 id="import-view-title">SSKM · Import</h1>
+              <span class="subtitle" id="import-view-subtitle">Stadtsparkasse München (CSV-CAMT V8)</span>
             </div>
-            <span class="pill" id="import-status-pill">Bereit</span>
+            <div class="btn-row-compact">
+              <span class="pill" id="import-status-pill">Bereit</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-import-sskm-back">← Zurück zu SSKM</button>
+            </div>
           </div>
 
           <div class="import-scroll">
+            <!-- PSD2 / Open-Banking (Enable Banking) -->
+            <div class="card" id="psd2-card">
+              <div class="card-title" id="psd2-card-title">PSD2 / Open-Banking (Enable Banking)</div>
+              <div class="delta-info-bar" id="psd2-status-bar">
+                <span class="delta-info-label">Status:</span>
+                <strong id="psd2-status-text">Wird geladen …</strong>
+                <span class="delta-info-count" id="psd2-accounts-hint"></span>
+              </div>
+              <div class="import-options">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="opt-psd2-dry-run" />
+                  <span>Dry-Run (nur testen, keine Umsätze speichern)</span>
+                </label>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary" id="btn-psd2-sync" disabled>Umsätze per API abrufen</button>
+                <button type="button" class="btn btn-secondary" id="btn-psd2-connect" disabled>Per PSD2 verbinden / erneuern</button>
+              </div>
+
+              <div class="callout" id="psd2-callback-box" hidden style="margin-top: 12px;">
+                <div class="callout-label">Weiterleitungs-URL abschließen</div>
+                <div class="callout-text" style="margin-bottom: 8px;">
+                  Nach der Freigabe bei der Bank leitet der Browser auf <code>https://127.0.0.1:8004/…</code> weiter (eine Browser-Fehlermeldung dort ist normal). Kopiere die komplette Adresszeile hier hinein:
+                </div>
+                <div class="delta-date-row">
+                  <input type="text" id="psd2-callback-url" placeholder="https://127.0.0.1:8004/api/import/dkb/psd2/callback?code=...&state=..." autocomplete="off" />
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-psd2-complete">Abschließen</button>
+                </div>
+              </div>
+
+              <details id="psd2-settings-details" style="margin-top: 12px;">
+                <summary class="script-summary" style="cursor: pointer; font-weight: 600;">
+                  <span>Enable Banking Einstellungen (Application ID &amp; .pem)</span>
+                </summary>
+                <div class="form-grid-2" style="margin-top: 10px;">
+                  <label class="field-label">
+                    <span>Application ID</span>
+                    <input type="text" id="psd2-app-id" placeholder="z. B. 2d04d855-..." autocomplete="off" />
+                  </label>
+                  <label class="field-label">
+                    <span>Private Key (.pem) <span class="field-hint" id="psd2-pem-status"></span></span>
+                    <input type="file" id="psd2-pem-file" accept=".pem,text/plain" />
+                  </label>
+                  <label class="field-label">
+                    <span>Redirect URL (wie bei Enable Banking)</span>
+                    <input type="text" id="psd2-redirect-url" placeholder="https://127.0.0.1:8004/api/import/dkb/psd2/callback" autocomplete="off" />
+                  </label>
+                  <label class="field-label">
+                    <span>Bankname (ASPSP)</span>
+                    <input type="text" id="psd2-aspsp-name" placeholder="Stadtsparkasse München" autocomplete="off" />
+                  </label>
+                </div>
+                <div class="btn-row" style="margin-top: 10px;">
+                  <button type="button" class="btn btn-secondary" id="btn-psd2-save">Einstellungen speichern</button>
+                </div>
+              </details>
+            </div>
+
             <!-- Steuerung -->
-            <div class="card">
+            <div class="card" id="browser-export-card">
               <div class="card-title">Browser-Export starten</div>
+              <div class="delta-info-bar" id="sskm-delta-info">
+                <span class="delta-info-label">Umsätze geladen bis:</span>
+                <strong id="sskm-loaded-until">–</strong>
+                <span class="delta-info-count" id="sskm-loaded-count"></span>
+              </div>
+              <div class="form-grid-2 sskm-form-grid">
+                <label class="field-label">
+                  <span>Keystore Name (Windows)</span>
+                  <input type="text" id="opt-keystore-name" placeholder="z. B. SSKM (leer = manuell)" autocomplete="off" />
+                </label>
+                <label class="field-label">
+                  <span>Delta-Import ab Datum <span class="field-hint">(leer = 6 Mon.)</span></span>
+                  <div class="delta-date-row">
+                    <input type="date" id="opt-delta-from" />
+                    <button type="button" class="btn btn-ghost btn-sm" id="btn-delta-clear" title="Datum leeren (6 Monate laden)">✕</button>
+                  </div>
+                </label>
+              </div>
               <div class="import-options">
                 <label class="checkbox-label">
                   <input type="checkbox" id="opt-external-window" />
-                  <span>Im externen Browserfenster öffnen (z. B. für Passwort-Manager)</span>
+                  <span>Im externen Browserfenster öffnen (empfohlen für DKB Captcha / Passwort-Manager)</span>
                 </label>
                 <label class="checkbox-label">
                   <input type="checkbox" id="opt-include-pending" />
@@ -214,7 +682,6 @@
               </div>
               <div class="btn-row">
                 <button type="button" class="btn btn-primary" id="btn-sskm-start">SSKM-Import starten</button>
-                <button type="button" class="btn btn-success" id="btn-sskm-continue" hidden>Weiter</button>
                 <button type="button" class="btn btn-secondary" id="btn-sskm-logout" hidden>Abmelden &amp; Schließen</button>
                 <button type="button" class="btn btn-danger-ghost" id="btn-sskm-cancel" hidden>Abbrechen</button>
               </div>
@@ -228,11 +695,13 @@
               </div>
             </div>
 
-            <!-- Schritt-Anweisungen -->
-            <div class="card">
-              <div class="card-title">Ablauf &amp; Schritte</div>
+            <!-- Schritt-Anweisungen (aufklappbar) -->
+            <details class="card script-details" id="import-steps-details">
+              <summary class="card-title script-summary">
+                <span>Ablauf &amp; Schritte</span>
+              </summary>
               <ol class="step-list" id="import-step-list"></ol>
-            </div>
+            </details>
 
             <!-- Ergebnis-Zusammenfassung -->
             <div class="card" id="import-summary-card" hidden>
@@ -253,14 +722,22 @@
             <!-- Skript-Anzeige (Read-only) -->
             <details class="card script-details" id="import-script-details">
               <summary class="card-title script-summary">
-                <span>Skript-Anzeige (scripts/sskm_export.py · read-only)</span>
+                <span id="import-script-summary-text">Skript-Anzeige (scripts/sskm_export.py · read-only)</span>
               </summary>
               <pre class="code-block" id="import-script-code">Lade Skript …</pre>
             </details>
 
             <!-- Direkter CSV-Re-Import / Upload -->
-            <div class="card">
-              <div class="card-title">Direkter CSV-Import (ohne Browser)</div>
+            <div class="card" id="direct-csv-card">
+              <div class="card-title">Direkter CSV-Import (Downloads &amp; Upload)</div>
+              <div class="delta-info-bar" id="downloads-csv-bar">
+                <span class="delta-info-label">Downloads-Ordner:</span>
+                <strong id="downloads-csv-info">Suche …</strong>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-refresh-downloads" title="Downloads-Ordner neu scannen">↻</button>
+              </div>
+              <div class="btn-row" style="margin-bottom: 12px;">
+                <button type="button" class="btn btn-primary" id="btn-import-downloads" disabled>Neueste CSV aus Downloads importieren</button>
+              </div>
               <div class="direct-etl-form">
                 <label class="field-label">
                   <span>Vorhandene CSV in <code>data/</code></span>
@@ -290,15 +767,416 @@
           </div>
         </div>
 
-        <!-- Ansicht: Ärzte & Dokumente -->
+        <!-- Ansicht: Versicherungen (Liste) -->
+        <div class="pane-view" id="list-view-ins-providers" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1>Versicherungen</h1>
+              <span class="subtitle" id="ins-providers-subtitle">Übersicht aller Versicherungen</span>
+            </div>
+          </div>
+          <div class="accounts-table-wrap" id="ins-providers-list">
+            <div class="empty-state">Lade Versicherungen …</div>
+          </div>
+        </div>
+
+        <!-- Ansicht: uniVersa Übersicht -->
+        <div class="pane-view" id="list-view-universa-overview" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1>uniVersa · Übersicht</h1>
+              <span class="subtitle" id="universa-overview-subtitle">Krankenversicherung (PKV)</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-universa-quick-import">↓ Portal / Upload</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-universa-quick-scan">↻ Scannen</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-universa-quick-config" title="Quellordner konfigurieren">⚙</button>
+            </div>
+          </div>
+
+          <div class="overview-scroll">
+            <div class="freshness-banner" id="universa-freshness-banner"></div>
+            <div class="kpi-grid" id="universa-overview-kpis"></div>
+
+            <div class="card">
+              <div class="card-title">Schnellaufrufe</div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-universa-card-import">uniVersa-Portal &amp; PDF-Upload</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-universa-card-scan">↻ Ordner jetzt scannen</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Bereiche</div>
+              <div class="shortcut-list" id="universa-overview-shortcuts"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ansicht: uniVersa Vertrag (Stammdaten) -->
+        <div class="pane-view" id="list-view-universa-vertrag" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1>uniVersa · Vertrag</h1>
+              <span class="subtitle" id="universa-contract-subtitle">Vertragsstammdaten (Versicherungsnr., Tarif, Beitrag)</span>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-contract-apply-derived" title="Zuletzt erkannte Werte aus Vertragsdokumenten übernehmen">
+              ↺ Aus Dokumenten übernehmen
+            </button>
+          </div>
+
+          <div class="overview-scroll">
+            <form id="universa-contract-form" class="card aerzte-meta-form">
+              <div class="form-grid-2">
+                <label class="field-label">
+                  <span>Versicherungsnummer</span>
+                  <input type="text" id="contract-policy-number" placeholder="z. B. 1234567-8" />
+                </label>
+                <label class="field-label">
+                  <span>Versicherungsnehmer</span>
+                  <input type="text" id="contract-policyholder" placeholder="Vor- und Nachname" />
+                </label>
+              </div>
+              <div class="form-grid-2">
+                <label class="field-label">
+                  <span>Tarif / Leistungspaket</span>
+                  <input type="text" id="contract-tariff" placeholder="z. B. uni-top|privat" />
+                </label>
+                <label class="field-label">
+                  <span>Vertragsbeginn</span>
+                  <input type="date" id="contract-start" />
+                </label>
+              </div>
+              <div class="form-grid-2">
+                <label class="field-label">
+                  <span>Monatsbeitrag (€)</span>
+                  <input type="number" step="0.01" id="contract-monthly" placeholder="0.00" />
+                </label>
+                <label class="field-label">
+                  <span>Arbeitgeberzuschuss (€)</span>
+                  <input type="number" step="0.01" id="contract-subsidy" placeholder="0.00" />
+                </label>
+              </div>
+              <div class="form-grid-2">
+                <label class="field-label">
+                  <span>Selbstbeteiligung / Jahr (€)</span>
+                  <input type="number" step="0.01" id="contract-deductible" placeholder="0.00" />
+                </label>
+                <label class="field-label">
+                  <span>Zahlungsweise</span>
+                  <select id="contract-interval">
+                    <option value="monthly">Monatlich</option>
+                    <option value="quarterly">Vierteljährlich</option>
+                    <option value="semiannual">Halbjährlich</option>
+                    <option value="annual">Jährlich</option>
+                  </select>
+                </label>
+              </div>
+              <label class="field-label">
+                <span>Ansprechpartner / Kontakt</span>
+                <input type="text" id="contract-contact" placeholder="z. B. Hotline, Berater, E-Mail" />
+              </label>
+              <label class="field-label">
+                <span>Notizen &amp; Besonderheiten</span>
+                <textarea id="contract-notes" rows="4" placeholder="Tarifbausteine, Beitragsrückerstattung, wichtige Hinweise …"></textarea>
+              </label>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-primary" id="btn-contract-save">Vertragsdaten speichern</button>
+                <span class="save-feedback" id="contract-save-feedback"></span>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Ansicht: Versicherungen (uniVersa · Abrechnungen / Vertrags-Infos) -->
+        <div class="pane-view" id="list-view-versicherungen" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1 id="ins-view-title">uniVersa · Abrechnungen</h1>
+              <span class="subtitle" id="ins-view-subtitle">Metadaten in data/versicherungen/ · Originaldateien unverändert</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-ins-config" title="uniVersa-Quellordner konfigurieren">⚙ Pfad</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-ins-scan" title="Quellordner read-only scannen">↻ Scannen</button>
+            </div>
+          </div>
+
+          <div class="filter-bar" id="ins-filter-bar">
+            <div class="filter-row">
+              <input type="search" id="ins-filter-query" placeholder="Suche (Titel, Vertrags-/Abrechnungsnr., Tarif, Datei) …" />
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-ins-filter-reset">Zurücksetzen</button>
+            </div>
+            <div class="filter-row filter-row-compact">
+              <select id="ins-filter-status" title="Status / Untertyp">
+                <option value="">Alle Status</option>
+              </select>
+              <label class="checkbox-label checkbox-inline">
+                <input type="checkbox" id="ins-filter-review" />
+                <span>Nur zur Prüfung</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="txn-list" id="ins-doc-list" role="listbox" aria-label="Versicherungsdokumente">
+            <div class="empty-state">Noch keine Dokumente geladen. Klicke auf „↻ Scannen“ oder nutze „uniVersa → Portal / Upload“.</div>
+          </div>
+
+          <div class="summary-bar" id="ins-summary-bar">
+            <div class="summary-item">
+              <span class="summary-label" id="ins-sum-label-1">Dokumente</span>
+              <strong class="summary-value" id="ins-sum-val-1">0</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label" id="ins-sum-label-2">Eingereicht</span>
+              <strong class="summary-value" id="ins-sum-val-2">0,00 €</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label" id="ins-sum-label-3">Erstattet</span>
+              <strong class="summary-value amount-pos" id="ins-sum-val-3">0,00 €</strong>
+            </div>
+            <div class="summary-item" id="ins-sum-item-4">
+              <span class="summary-label" id="ins-sum-label-4">Eigenanteil</span>
+              <strong class="summary-value amount-neg" id="ins-sum-val-4">0,00 €</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ansicht: Standard Life Übersicht -->
+        <div class="pane-view" id="list-view-standard-life" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1 id="sl-overview-title">Standard Life · Übersicht</h1>
+              <span class="subtitle" id="sl-overview-subtitle">Lebens- &amp; Rentenversicherung</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-sl-quick-import">↓ Portal-Import</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-sl-quick-refresh">↻ Aktualisieren</button>
+            </div>
+          </div>
+
+          <div class="overview-scroll">
+            <div class="freshness-banner" id="sl-freshness-banner"></div>
+            <div class="kpi-grid" id="sl-overview-kpis"></div>
+
+            <div class="card">
+              <div class="card-title">Schnellaufrufe</div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-sl-card-import">My Standard Life · Live-Portal-Import</button>
+              </div>
+            </div>
+
+            <div id="sl-forecasts-wrap"></div>
+            <div id="sl-history-wrap"></div>
+          </div>
+        </div>
+
+        <!-- Ansicht: Allianz Direktversicherung Übersicht -->
+        <div class="pane-view" id="list-view-allianz" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1 id="az-overview-title">Allianz · Übersicht</h1>
+              <span class="subtitle" id="az-overview-subtitle">Direktversicherung (bAV)</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-az-quick-refresh">↻ Aktualisieren</button>
+            </div>
+          </div>
+
+          <div class="overview-scroll">
+            <div class="kpi-grid" id="az-overview-kpis"></div>
+            <div id="az-history-wrap"></div>
+          </div>
+        </div>
+
+        <!-- Ansicht: Rentenversicherung (BfA) Übersicht -->
+        <div class="pane-view" id="list-view-rentenversicherung-bfa" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1 id="rv-overview-title">Rentenversicherung (BfA) · Übersicht</h1>
+              <span class="subtitle" id="rv-overview-subtitle">Deutsche Rentenversicherung Bayern Süd</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-rv-quick-refresh">↻ Aktualisieren</button>
+            </div>
+          </div>
+
+          <div class="overview-scroll">
+            <div class="kpi-grid" id="rv-overview-kpis"></div>
+            <div id="rv-history-wrap"></div>
+          </div>
+        </div>
+
+        <!-- Ansicht: BMW Altersvorsorge Übersicht -->
+        <div class="pane-view" id="list-view-bmw-altersvorsorge" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1 id="bmw-overview-title">BMW Altersvorsorge · Übersicht</h1>
+              <span class="subtitle" id="bmw-overview-subtitle">Betriebliche Altersvorsorge (bAV)</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-bmw-quick-refresh">↻ Aktualisieren</button>
+            </div>
+          </div>
+
+          <div class="overview-scroll">
+            <div class="kpi-grid" id="bmw-overview-kpis"></div>
+            <div id="bmw-accounts-wrap"></div>
+            <div id="bmw-history-wrap"></div>
+          </div>
+        </div>
+
+        <!-- Ansicht: Import / Standard Life -->
+        <div class="pane-view" id="list-view-import-standard-life" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1>Standard Life · Portal-Import</h1>
+              <span class="subtitle">My Standard Life (Live-Browser · Vertragsdaten, Vertragswerte, Prognosen &amp; Historie)</span>
+            </div>
+            <div class="btn-row-compact">
+              <span class="pill" id="sl-import-status-pill">Bereit</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-import-sl-back">← Zurück zu Standard Life</button>
+            </div>
+          </div>
+
+          <div class="import-scroll">
+            <div class="card">
+              <div class="card-title">My Standard Life Kundenportal (Live-Browser)</div>
+              <div class="import-options">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="opt-sl-external" />
+                  <span>Im externen Browserfenster öffnen (z. B. für Passwort-Manager)</span>
+                </label>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary" id="btn-sl-start">Standard-Life-Portal öffnen</button>
+                <button type="button" class="btn btn-success" id="btn-sl-extract" hidden>Daten jetzt auslesen &amp; speichern</button>
+                <button type="button" class="btn btn-secondary" id="btn-sl-close" hidden>Abmelden &amp; schließen</button>
+                <button type="button" class="btn btn-danger-ghost" id="btn-sl-cancel" hidden>Abbrechen</button>
+              </div>
+            </div>
+
+            <div class="callout" id="sl-instruction-box">
+              <div class="callout-label">Anweisung</div>
+              <div class="callout-text" id="sl-instruction-text">
+                Klicke auf „Standard-Life-Portal öffnen“, um dich einzuloggen und Vertragsdaten, Vertragswerte, Prognosen und Historie auszulesen.
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Ablauf</div>
+              <ol class="step-list" id="sl-step-list"></ol>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Protokoll</div>
+              <div class="log-box" id="sl-log-box"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ansicht: Import / uniVersa (Schnellaufruf aus uniVersa Übersicht) -->
+        <div class="pane-view" id="list-view-import-universa" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1>uniVersa · Import</h1>
+              <span class="subtitle">Kundenportal (Live-Browser), PDF-Upload &amp; Ordner-Scan</span>
+            </div>
+            <div class="btn-row-compact">
+              <span class="pill" id="universa-import-status-pill">Bereit</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-import-universa-back">← Zurück zu uniVersa</button>
+            </div>
+          </div>
+
+          <div class="import-scroll">
+            <!-- Portal-Browser Steuerung -->
+            <div class="card">
+              <div class="card-title">uniVersa Kundenportal (Live-Browser)</div>
+              <label class="field-label">
+                <span>Ziel-Unterordner für Portal-Downloads</span>
+                <select id="universa-portal-category">
+                  <option value="">Automatisch / Posteingang (Auto-Klassifizierung)</option>
+                  <option value="abrechnung">Abrechnungen/</option>
+                  <option value="vertragsdokument">Vertragsdokumente/</option>
+                </select>
+              </label>
+              <div class="import-options">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="opt-universa-external" />
+                  <span>Im externen Browserfenster öffnen (z. B. für Passwort-Manager)</span>
+                </label>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary" id="btn-universa-start">uniVersa-Portal öffnen</button>
+                <button type="button" class="btn btn-success" id="btn-universa-scan" hidden>Jetzt scannen &amp; übernehmen</button>
+                <button type="button" class="btn btn-secondary" id="btn-universa-close" hidden>Browser schließen</button>
+                <button type="button" class="btn btn-danger-ghost" id="btn-universa-cancel" hidden>Abbrechen</button>
+              </div>
+            </div>
+
+            <!-- Anweisung -->
+            <div class="callout" id="universa-instruction-box">
+              <div class="callout-label">Anweisung</div>
+              <div class="callout-text" id="universa-instruction-text">
+                Klicke auf „uniVersa-Portal öffnen“, um dich unter kundenportal.universa.de anzumelden und PDFs direkt herunterzuladen.
+              </div>
+            </div>
+
+            <!-- Heruntergeladene Dateien -->
+            <div class="card" id="universa-downloads-card" hidden>
+              <div class="card-title">Heruntergeladene Dateien (<span id="universa-downloads-count">0</span>)</div>
+              <ul class="etl-warnings" id="universa-downloads-list"></ul>
+            </div>
+
+            <!-- Direkter PDF-Upload & Ordner-Scan -->
+            <div class="card">
+              <div class="card-title">Direkter PDF-Upload &amp; Ordner-Scan</div>
+              <div class="direct-etl-form">
+                <label class="field-label">
+                  <span>Ziel-Kategorie / Unterordner</span>
+                  <select id="universa-upload-category">
+                    <option value="">Automatisch / Posteingang</option>
+                    <option value="abrechnung">Abrechnungen</option>
+                    <option value="vertragsdokument">Vertrags-Infos (Dokumente)</option>
+                  </select>
+                </label>
+                <label class="field-label">
+                  <span>PDF-Datei(en) auswählen</span>
+                  <input type="file" id="universa-upload-files" accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff" multiple />
+                </label>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-primary" id="btn-universa-upload">PDF(s) importieren</button>
+                  <button type="button" class="btn btn-secondary" id="btn-universa-direct-scan">↻ Ordner jetzt scannen</button>
+                </div>
+                <div class="subtitle" id="universa-upload-feedback"></div>
+              </div>
+            </div>
+
+            <!-- Ablauf-Schritte -->
+            <div class="card">
+              <div class="card-title">Ablauf &amp; Schritte</div>
+              <ol class="step-list" id="universa-step-list"></ol>
+            </div>
+
+            <!-- Protokoll -->
+            <div class="card">
+              <div class="card-title">Status-Protokoll</div>
+              <div class="log-box" id="universa-log-box">
+                <div class="log-empty">Noch keine Einträge.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ansicht: Ärzte (Rechnungen / Rezepte / Arztbriefe & Labor / Sonst) -->
         <div class="pane-view" id="list-view-aerzte" hidden>
           <div class="pane-header list-header">
             <div class="list-header-title">
-              <h1 id="aerzte-view-title">Ärzte &amp; Dokumente</h1>
+              <h1 id="aerzte-view-title">Ärzte · Rechnungen</h1>
               <span class="subtitle" id="aerzte-view-subtitle">Metadaten in data/aerzte/ · Originaldateien unverändert</span>
             </div>
             <div class="btn-row-compact">
               <button type="button" class="btn btn-ghost btn-sm" id="btn-aerzte-config" title="Quell-Ordner konfigurieren">⚙ Pfad</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-aerzte-reparse" title="Bestehende Arztrechnungen deterministisch neu auslesen">⟳ Neu auslesen</button>
               <button type="button" class="btn btn-primary btn-sm" id="btn-aerzte-scan" title="Quell-Ordner read-only scannen">↻ Scannen</button>
             </div>
           </div>
@@ -308,7 +1186,7 @@
               <input type="search" id="aerzte-filter-query" placeholder="Suche (Titel, Arzt, Rechnungsnr., Datei) …" />
               <button type="button" class="btn btn-ghost btn-sm" id="btn-aerzte-filter-reset">Zurücksetzen</button>
             </div>
-            <div class="filter-row filter-row-compact">
+            <div class="filter-row filter-row-aerzte">
               <select id="aerzte-filter-type" title="Dokumenttyp">
                 <option value="">Alle Typen</option>
                 <option value="invoice">Rechnung</option>
@@ -320,20 +1198,34 @@
                 <option value="other">Sonstiges</option>
                 <option value="unset">Nicht klassifiziert</option>
               </select>
-              <select id="aerzte-filter-payment" title="Zahlungsstatus">
+              <select id="aerzte-filter-payment" title="Zahlungsstatus (Arzt/Apotheke)">
                 <option value="">Alle Zahlungsstatus</option>
                 <option value="open">Offen</option>
                 <option value="paid">Bezahlt</option>
                 <option value="unknown">Unbekannt</option>
               </select>
+              <select id="aerzte-filter-billing" title="Abrechnungsstatus (Versicherung/PKV)">
+                <option value="">Alle Abrechnungsstatus</option>
+                <option value="not_submitted">Nicht eingereicht</option>
+                <option value="submitted">Eingereicht</option>
+                <option value="reimbursed">Erstattet</option>
+                <option value="partial">Teilerstattet</option>
+                <option value="rejected">Abgelehnt</option>
+                <option value="not_applicable">Nicht relevant</option>
+                <option value="unset">Ohne Status</option>
+              </select>
+              <label class="checkbox-label checkbox-inline">
+                <input type="checkbox" id="aerzte-filter-review" />
+                <span>Prüfen</span>
+              </label>
             </div>
           </div>
 
           <div class="txn-list" id="aerzte-doc-list" role="listbox" aria-label="Ärzte-Dokumente">
-            <div class="empty-state">Noch keine Dokumente geladen. Klicke auf „Scannen“.</div>
+            <div class="empty-state">Noch keine Dokumente geladen. Klicke auf „↻ Scannen“.</div>
           </div>
 
-          <div class="summary-bar" id="aerzte-summary-bar">
+          <div class="summary-bar summary-bar-3" id="aerzte-summary-bar">
             <div class="summary-item">
               <span class="summary-label">Dokumente</span>
               <strong class="summary-value" id="aerzte-sum-count">0</strong>
@@ -348,33 +1240,272 @@
             </div>
           </div>
         </div>
+
+        <!-- Ansicht: Ärzte – Auswertung Labor (Filter & Werteliste) -->
+        <div class="pane-view" id="list-view-aerzte-labor" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1>Ärzte · Auswertung Labor</h1>
+              <span class="subtitle" id="lab-view-subtitle">Laborwerte aus Arztbriefen &amp; Laborbefunden</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-lab-reload" title="Laborwerte neu laden">↻ Laden</button>
+            </div>
+          </div>
+
+          <div class="filter-bar" id="lab-filter-bar">
+            <div class="filter-row">
+              <input type="search" id="lab-filter-query" placeholder="Laborwert oder Kategorie filtern …" />
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-lab-filter-reset">Zurücksetzen</button>
+            </div>
+            <div class="filter-row lab-filter-grid">
+              <select id="lab-filter-category" title="Kategorie">
+                <option value="">Alle Kategorien</option>
+              </select>
+              <select id="lab-filter-flag" title="Auffälligkeit">
+                <option value="">Alle Werte</option>
+                <option value="abnormal">Nur auffällige (↑/↓)</option>
+                <option value="high">Nur erhöht (↑)</option>
+                <option value="low">Nur erniedrigt (↓)</option>
+                <option value="normal">Nur normal</option>
+              </select>
+            </div>
+            <div class="filter-row lab-filter-grid">
+              <input type="date" id="lab-filter-date-from" title="Datum von" />
+              <input type="date" id="lab-filter-date-to" title="Datum bis" />
+            </div>
+            <div class="filter-row lab-options-row">
+              <label class="checkbox-label checkbox-inline" title="Gleiche Parameter mit unterschiedlicher Schreibweise zusammenfassen (z. B. CRP / C-reaktives Protein)">
+                <input type="checkbox" id="lab-opt-synonyms" checked />
+                <span>Synonyme bündeln</span>
+              </label>
+              <label class="checkbox-label checkbox-inline" title="Nur Laborwerte anzeigen, die an mindestens 2 Terminen gemessen wurden">
+                <input type="checkbox" id="lab-opt-multi" />
+                <span>Verlauf (≥ 2)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="lab-param-toolbar">
+            <span class="subtitle" id="lab-param-selection-info">Alle Werte aktiv</span>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-ghost btn-xs" id="btn-lab-select-all">Alle</button>
+              <button type="button" class="btn btn-ghost btn-xs" id="btn-lab-select-abnormal">Auffällige</button>
+              <button type="button" class="btn btn-ghost btn-xs" id="btn-lab-select-none">Keine</button>
+            </div>
+          </div>
+
+          <div class="lab-param-list" id="lab-param-list" role="listbox" aria-label="Liste aller Laborwerte">
+            <div class="empty-state">Lade Laborwerte …</div>
+          </div>
+
+          <div class="summary-bar summary-bar-3" id="lab-summary-bar">
+            <div class="summary-item">
+              <span class="summary-label">Laborwerte</span>
+              <strong class="summary-value" id="lab-sum-params">0</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Befunddaten</span>
+              <strong class="summary-value" id="lab-sum-dates">0</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Auffällig</span>
+              <strong class="summary-value amount-neg" id="lab-sum-abnormal">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ansicht: Ärzte – Medikamente (Verlauf aus Rezepten) -->
+        <div class="pane-view" id="list-view-aerzte-medikamente" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1>Ärzte · Medikamente</h1>
+              <span class="subtitle" id="med-view-subtitle">Medikamente, Mengen &amp; Preise aus indexierten Rezepten</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-med-reload" title="Medikamente neu laden">↻ Laden</button>
+            </div>
+          </div>
+
+          <div class="filter-bar" id="med-filter-bar">
+            <div class="filter-row">
+              <input type="search" id="med-filter-query" placeholder="Medikament, PZN oder Arzt filtern …" />
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-med-filter-reset">Zurücksetzen</button>
+            </div>
+            <div class="filter-row lab-filter-grid">
+              <select id="med-filter-category" title="Kategorie">
+                <option value="">Alle Kategorien</option>
+              </select>
+              <label class="checkbox-label checkbox-inline" title="Nur Einträge mit erkanntem Preis anzeigen">
+                <input type="checkbox" id="med-opt-price-only" />
+                <span>Nur mit Preis</span>
+              </label>
+            </div>
+            <div class="filter-row lab-filter-grid">
+              <input type="date" id="med-filter-date-from" title="Zeitraum von" />
+              <input type="date" id="med-filter-date-to" title="Zeitraum bis" />
+            </div>
+            <div class="filter-row lab-options-row">
+              <label class="checkbox-label checkbox-inline" title="Schreibvarianten zusammenfassen (z. B. 16mg / 16 mg)">
+                <input type="checkbox" id="med-opt-variants" checked />
+                <span>Varianten bündeln</span>
+              </label>
+              <label class="checkbox-label checkbox-inline" title="Nur Medikamente anzeigen, die mindestens 2× verordnet wurden">
+                <input type="checkbox" id="med-opt-multi" />
+                <span>Mehrfach (≥ 2)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="lab-param-toolbar">
+            <span class="subtitle" id="med-selection-info">Alle Medikamente aktiv</span>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-ghost btn-xs" id="btn-med-select-all">Alle</button>
+              <button type="button" class="btn btn-ghost btn-xs" id="btn-med-select-meds">Nur Medikamente</button>
+              <button type="button" class="btn btn-ghost btn-xs" id="btn-med-select-none">Keine</button>
+            </div>
+          </div>
+
+          <div class="lab-param-list" id="med-list" role="listbox" aria-label="Liste aller Medikamente">
+            <div class="empty-state">Lade Medikamente …</div>
+          </div>
+
+          <div class="summary-bar summary-bar-3" id="med-summary-bar">
+            <div class="summary-item">
+              <span class="summary-label">Medikamente</span>
+              <strong class="summary-value" id="med-sum-meds">0</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Rezepte</span>
+              <strong class="summary-value" id="med-sum-rx">0</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Summe Preise</span>
+              <strong class="summary-value" id="med-sum-price">0,00 €</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ansicht: Platzhalter (DKB / HUK Coburg) -->
+        <div class="pane-view" id="list-view-placeholder" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1 id="placeholder-view-title">Noch nicht implementiert</h1>
+              <span class="subtitle" id="placeholder-view-subtitle">Geplante Erweiterung</span>
+            </div>
+          </div>
+          <div class="overview-scroll" id="placeholder-view-body"></div>
+        </div>
+
+        <!-- Ansicht: Scan / Index – Posteingang (Queue) -->
+        <div class="pane-view" id="list-view-index-inbox" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1>Scan · Posteingang</h1>
+              <span class="subtitle" id="idx-inbox-subtitle">D:\Users\Sachindra\Documents\Scan</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-idx-config" title="Pfade &amp; Optionen">⚙</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-idx-reload" title="Scan-Ordner neu laden">↻ Laden</button>
+            </div>
+          </div>
+          <div class="filter-bar">
+            <input type="text" id="idx-inbox-search" class="filter-input" placeholder="Dateiname filtern …" />
+          </div>
+          <div class="txns-scroll" id="idx-inbox-list">
+            <div class="empty-state">Lade Scan-Posteingang …</div>
+          </div>
+          <div class="summary-bar summary-bar-2">
+            <div class="summary-item">
+              <span class="summary-label">Offene PDFs</span>
+              <strong class="summary-value" id="idx-sum-open">0</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Ziel-Ordner</span>
+              <strong class="summary-value" id="idx-sum-folders">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ansicht: Scan / Index – Verlauf / Indexierte Dokumente -->
+        <div class="pane-view" id="list-view-index-history" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1>Verlauf · Indexierte Dokumente</h1>
+              <span class="subtitle">Einzel-JSON je Dokument in data/index_client/documents/</span>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-idx-history-reload">↻</button>
+          </div>
+          <div class="filter-bar">
+            <input type="text" id="idx-history-search" class="filter-input" placeholder="Ordner, Dateiname, Tag …" />
+            <select id="idx-history-status" class="filter-select">
+              <option value="">Alle Status</option>
+              <option value="indexed">Indexiert</option>
+              <option value="deleted">Papierkorb</option>
+              <option value="undone">Rückgängig</option>
+            </select>
+          </div>
+          <div class="txns-scroll" id="idx-history-list">
+            <div class="empty-state">Noch keine indexierten Dokumente.</div>
+          </div>
+        </div>
+
+        <!-- Ansicht: Scan / Index – Regeln & Ordner -->
+        <div class="pane-view" id="list-view-index-rules" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1>Regeln &amp; Ordner</h1>
+              <span class="subtitle">XLSM migriert, mehrstufig erweitert &amp; lernfähig</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-idx-rules-config">⚙ Pfade</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-idx-rule-new">+ Neue Regel</button>
+            </div>
+          </div>
+          <div class="filter-bar">
+            <input type="text" id="idx-rules-search" class="filter-input" placeholder="Regel, Ordner oder Pattern suchen …" />
+          </div>
+          <div class="txns-scroll" id="idx-rules-list">
+            <div class="empty-state">Lade Regeln …</div>
+          </div>
+        </div>
       </section>
 
       <div class="splitter" id="splitter-right" role="separator" aria-orientation="vertical" title="Spaltenbreite anpassen"></div>
 
       <!-- Details (rechts) -->
       <section class="pane details-pane" id="details-pane" aria-label="Details">
-        <!-- Details: Konto-Übersicht (für Alle Konten) -->
-        <div class="pane-view" id="details-view-all-accounts">
+        <!-- Details: Banken (Übersicht) -->
+        <div class="pane-view" id="details-view-banken">
           <div class="pane-header">
-            <h2>Konto-Übersicht</h2>
+            <h2>Bank-Details</h2>
           </div>
-          <div class="details-scroll" id="all-accounts-details-body">
-            <div class="empty-state">Wähle ein Konto in der Übersicht aus, um Details zu sehen oder direkt zu den Buchungen zu wechseln.</div>
+          <div class="details-scroll" id="banks-details-body">
+            <div class="empty-state">Wähle eine Bank links aus, um Zusammenfassung und Schnellaufrufe zu sehen.</div>
+          </div>
+        </div>
+
+        <!-- Details: SSKM Übersicht (gewähltes Konto) -->
+        <div class="pane-view" id="details-view-sskm-overview" hidden>
+          <div class="pane-header">
+            <h2>Konto-Details</h2>
+          </div>
+          <div class="details-scroll" id="sskm-overview-details-body">
+            <div class="empty-state">Wähle ein SSKM-Konto in der Übersicht aus, um Details zu sehen oder zu den Umsätzen zu wechseln.</div>
           </div>
         </div>
 
         <!-- Details: Buchung -->
         <div class="pane-view" id="details-view-transaction" hidden>
           <div class="pane-header">
-            <h2>Buchungsdetails</h2>
+            <h2>Umsatzdetails</h2>
           </div>
           <div class="details-scroll" id="txn-details-body">
-            <div class="empty-state">Wähle eine Buchung in der Liste aus, um alle Details anzuzeigen.</div>
+            <div class="empty-state">Wähle einen Umsatz in der Liste aus, um alle Details anzuzeigen.</div>
           </div>
         </div>
 
-        <!-- Details: Live-Browser für Import -->
+        <!-- Details: Live-Browser für SSKM Import -->
         <div class="pane-view" id="details-view-browser" hidden>
           <div class="pane-header browser-toolbar">
             <div class="browser-nav-btns">
@@ -387,9 +1518,216 @@
           <div class="browser-stage" id="browser-stage">
             <canvas id="browser-canvas" width="1280" height="820" tabindex="0" aria-label="Eingebetteter Browser"></canvas>
             <div class="browser-placeholder" id="browser-placeholder">
-              <div class="placeholder-title">SSKM Live-Browser</div>
-              <p>Starte den Import links, um die SSKM-Seite hier live zu sehen und direkt darin einzuloggen.</p>
+              <div class="placeholder-title" id="browser-placeholder-title">SSKM Live-Browser</div>
+              <p id="browser-placeholder-desc">Starte den Import links, um die SSKM-Seite hier live zu sehen und direkt darin einzuloggen.</p>
               <button type="button" class="btn btn-primary" id="btn-placeholder-start">SSKM-Import starten</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Details: Versicherungen Liste -->
+        <div class="pane-view" id="details-view-ins-providers" hidden>
+          <div class="pane-header">
+            <h2>Versicherungs-Details</h2>
+          </div>
+          <div class="details-scroll" id="ins-providers-details-body">
+            <div class="empty-state">Wähle eine Versicherung links aus, um eine Zusammenfassung zu sehen.</div>
+          </div>
+        </div>
+
+        <!-- Details: uniVersa Übersicht -->
+        <div class="pane-view" id="details-view-universa-overview" hidden>
+          <div class="pane-header">
+            <h2>uniVersa · Zusammenfassung</h2>
+          </div>
+          <div class="details-scroll" id="universa-overview-details-body">
+            <div class="empty-state">Lade uniVersa-Zusammenfassung …</div>
+          </div>
+        </div>
+
+        <!-- Details: uniVersa Vertrag -->
+        <div class="pane-view" id="details-view-universa-vertrag" hidden>
+          <div class="pane-header">
+            <h2>Vertrags-Zusammenfassung</h2>
+          </div>
+          <div class="details-scroll" id="universa-contract-details-body">
+            <div class="empty-state">Lade Vertragsdaten …</div>
+          </div>
+        </div>
+
+        <!-- Details: Versicherungen (Split: Metadaten + PDF gleichzeitig) -->
+        <div class="pane-view" id="details-view-versicherungen" hidden>
+          <div class="pane-header aerzte-detail-header">
+            <div class="list-header-title">
+              <h2 id="ins-detail-title">Versicherungsdokument &amp; Vorschau</h2>
+              <span class="subtitle mono-path" id="ins-detail-path">Kein Dokument ausgewählt</span>
+            </div>
+            <a id="ins-open-external" class="btn btn-ghost btn-sm" href="#" target="_blank" rel="noopener" hidden>↗ Original öffnen</a>
+          </div>
+          <div class="aerzte-split" id="ins-split">
+            <div class="aerzte-meta-pane" id="ins-meta-pane">
+              <div class="empty-state" id="ins-meta-empty">
+                Wähle links ein Dokument aus, um Metadaten (links) und PDF-Vorschau (rechts) gleichzeitig zu sehen.
+              </div>
+              <form id="ins-meta-form" class="aerzte-meta-form" hidden>
+                <input type="hidden" id="ins-edit-id" />
+                <div class="form-grid-2">
+                  <label class="field-label">
+                    <span>Kategorie</span>
+                    <select id="ins-edit-category">
+                      <option value="">– Nicht klassifiziert –</option>
+                      <option value="abrechnung">Abrechnung</option>
+                      <option value="vertragsdokument">Vertrags-Info (Dokument)</option>
+                    </select>
+                  </label>
+                  <label class="field-label">
+                    <span>Datum</span>
+                    <input type="date" id="ins-edit-date" />
+                  </label>
+                </div>
+
+                <label class="field-label">
+                  <span>Titel</span>
+                  <input type="text" id="ins-edit-title" />
+                </label>
+
+                <!-- Sektion: Abrechnung -->
+                <div id="ins-section-settlement">
+                  <div class="form-section-title">Abrechnungsdaten (Erstattung)</div>
+                  <div class="form-grid-2">
+                    <label class="field-label">
+                      <span>Abrechnungsnummer</span>
+                      <input type="text" id="ins-edit-s-number" placeholder="z. B. ABR-2026-001" />
+                    </label>
+                    <label class="field-label">
+                      <span>Status</span>
+                      <select id="ins-edit-s-status">
+                        <option value="unknown">Unbekannt</option>
+                        <option value="open">Offen / Eingereicht</option>
+                        <option value="reimbursed">Erstattet</option>
+                        <option value="partial">Teilerstattet</option>
+                        <option value="deductible">Selbstbeteiligung</option>
+                        <option value="rejected">Abgelehnt</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div class="form-grid-2">
+                    <label class="field-label">
+                      <span>Eingereicht (€)</span>
+                      <input type="number" step="0.01" id="ins-edit-s-submitted" placeholder="0.00" />
+                    </label>
+                    <label class="field-label">
+                      <span>Erstattet (€)</span>
+                      <input type="number" step="0.01" id="ins-edit-s-reimbursed" placeholder="0.00" />
+                    </label>
+                  </div>
+                  <label class="field-label">
+                    <span>Eigenanteil (€, leer = automatisch)</span>
+                    <input type="number" step="0.01" id="ins-edit-s-ownshare" placeholder="Automatisch berechnet" />
+                  </label>
+                  <div class="form-grid-2">
+                    <label class="field-label">
+                      <span>Verknüpfte Arzt-Rechnung (doc_id)</span>
+                      <input type="text" id="ins-edit-s-aerzte-id" placeholder="doc_…" />
+                    </label>
+                    <label class="field-label">
+                      <span>Verknüpfte Bank-Buchung (txn_id)</span>
+                      <input type="text" id="ins-edit-s-txn-id" placeholder="txn_…" />
+                    </label>
+                  </div>
+                  <div id="ins-settlement-positions-box" class="ins-positions-box" hidden></div>
+                </div>
+
+                <!-- Sektion: Vertragsdokument (Beitrag) -->
+                <div id="ins-section-contract" hidden>
+                  <div class="form-section-title">Vertragsdaten &amp; Beitrag</div>
+                  <div class="form-grid-2">
+                    <label class="field-label">
+                      <span>Dokument-Untertyp</span>
+                      <select id="ins-edit-subtype">
+                        <option value="">– Auswählen –</option>
+                        <option value="beitragsanpassung">Beitragsanpassung</option>
+                        <option value="police">Versicherungsschein / Police</option>
+                        <option value="nachtrag">Nachtrag</option>
+                        <option value="steuerbescheinigung">Steuerbescheinigung (§ 10 EStG)</option>
+                        <option value="sonstiges">Sonstiges</option>
+                      </select>
+                    </label>
+                    <label class="field-label">
+                      <span>Gültig ab</span>
+                      <input type="date" id="ins-edit-c-effective" />
+                    </label>
+                  </div>
+                  <div class="form-grid-2">
+                    <label class="field-label">
+                      <span>Vertrags- / Versicherungsnr.</span>
+                      <input type="text" id="ins-edit-c-policy" placeholder="z. B. 1234567-8" />
+                    </label>
+                    <label class="field-label">
+                      <span>Tarif</span>
+                      <input type="text" id="ins-edit-c-tariff" placeholder="z. B. uni-top|privat" />
+                    </label>
+                  </div>
+                  <div class="form-grid-2">
+                    <label class="field-label">
+                      <span>Monatsbeitrag (€)</span>
+                      <input type="number" step="0.01" id="ins-edit-c-monthly" placeholder="0.00" />
+                    </label>
+                    <label class="field-label">
+                      <span>Arbeitgeberzuschuss (€)</span>
+                      <input type="number" step="0.01" id="ins-edit-c-subsidy" placeholder="0.00" />
+                    </label>
+                  </div>
+                </div>
+
+                <label class="field-label">
+                  <span>Notizen</span>
+                  <textarea id="ins-edit-notes" rows="2" placeholder="Optionale Notizen …"></textarea>
+                </label>
+
+                <label class="checkbox-label">
+                  <input type="checkbox" id="ins-edit-needs-review" />
+                  <span>Zur Prüfung markiert</span>
+                </label>
+
+                <div class="readonly-link-box">
+                  <div class="readonly-link-label">Original-Pfad (read-only · Datei bleibt unverändert)</div>
+                  <div class="readonly-link-path" id="ins-edit-source-path">–</div>
+                </div>
+
+                <div class="btn-row">
+                  <button type="submit" class="btn btn-primary" id="btn-ins-save">Metadaten speichern</button>
+                  <span class="save-feedback" id="ins-save-feedback"></span>
+                </div>
+              </form>
+            </div>
+
+            <div class="aerzte-split-handle" id="ins-split-handle" role="separator" aria-orientation="vertical" title="Metadaten / PDF-Breite anpassen"></div>
+
+            <div class="aerzte-pdf-pane" id="ins-pdf-pane">
+              <div class="empty-state" id="ins-pdf-empty">PDF- / Dokument-Vorschau erscheint hier.</div>
+              <iframe id="ins-pdf-frame" title="Versicherungsdokument-Vorschau" hidden></iframe>
+              <img id="ins-img-preview" alt="Versicherungsdokument-Vorschau" hidden />
+            </div>
+          </div>
+        </div>
+
+        <!-- Details: Live-Browser für Import uniVersa -->
+        <div class="pane-view" id="details-view-universa-browser" hidden>
+          <div class="pane-header browser-toolbar">
+            <div class="browser-nav-btns">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-universa-browser-back" title="Zurück">←</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-universa-browser-reload" title="Neu laden">↻</button>
+            </div>
+            <input type="text" class="browser-url-bar" id="universa-browser-url-bar" readonly value="https://kundenportal.universa.de/login" />
+            <span class="pill pill-muted" id="universa-browser-conn-pill">Getrennt</span>
+          </div>
+          <div class="browser-stage" id="universa-browser-stage">
+            <canvas id="universa-browser-canvas" width="1280" height="820" tabindex="0" aria-label="uniVersa Kundenportal Browser"></canvas>
+            <div class="browser-placeholder" id="universa-browser-placeholder">
+              <div class="placeholder-title">uniVersa Kundenportal</div>
+              <p>Öffne das Kundenportal links, um dich anzumelden und Abrechnungen oder Vertragsdokumente direkt herunterzuladen.</p>
+              <button type="button" class="btn btn-primary" id="btn-universa-placeholder-start">uniVersa-Portal öffnen</button>
             </div>
           </div>
         </div>
@@ -416,9 +1754,9 @@
                     <select id="doc-edit-type">
                       <option value="">– Nicht klassifiziert –</option>
                       <option value="invoice">Rechnung</option>
-                      <option value="lab_result">Laborbefund</option>
-                      <option value="report">Arztbrief / Befund</option>
                       <option value="prescription">Rezept</option>
+                      <option value="report">Arztbrief / Befund</option>
+                      <option value="lab_result">Laborbefund</option>
                       <option value="insurance_letter">Krankenkasse / PKV</option>
                       <option value="certificate">Bescheinigung</option>
                       <option value="other">Sonstiges</option>
@@ -447,35 +1785,105 @@
                 </div>
 
                 <label class="field-label">
+                  <span>Anschrift (Arzt / Praxis)</span>
+                  <input type="text" id="doc-edit-issuer-address" placeholder="Straße Hausnr., PLZ Ort" />
+                </label>
+
+                <div class="form-grid-2">
+                  <label class="field-label">
+                    <span>IBAN (Bankverbindung)</span>
+                    <input type="text" id="doc-edit-issuer-iban" placeholder="DE…" />
+                  </label>
+                  <label class="field-label">
+                    <span>BIC</span>
+                    <input type="text" id="doc-edit-issuer-bic" placeholder="z. B. COBADEFFXXX" />
+                  </label>
+                </div>
+
+                <div class="form-grid-2">
+                  <label class="field-label">
+                    <span>Bank</span>
+                    <input type="text" id="doc-edit-issuer-bank" placeholder="z. B. Commerzbank" />
+                  </label>
+                  <label class="field-label">
+                    <span>Kontoinhaber</span>
+                    <input type="text" id="doc-edit-issuer-holder" placeholder="Zahlungsempfänger" />
+                  </label>
+                </div>
+
+                <label class="field-label">
                   <span>Empfänger / Patient</span>
                   <input type="text" id="doc-edit-recipient" />
                 </label>
 
-                <div class="form-section-title">Rechnungsdaten (data/aerzte/)</div>
-                <div class="form-grid-2">
-                  <label class="field-label">
-                    <span>Rechnungsnummer</span>
-                    <input type="text" id="doc-edit-inv-number" />
-                  </label>
-                  <label class="field-label">
-                    <span>Betrag (€)</span>
-                    <input type="number" step="0.01" id="doc-edit-inv-amount" placeholder="0.00" />
-                  </label>
+                <!-- Sektion: Abrechnungsstatus (Versicherung / PKV) -->
+                <div id="doc-section-billing">
+                  <div class="form-section-title">Abrechnungsstatus (Versicherung / PKV)</div>
+                  <div class="form-grid-2">
+                    <label class="field-label">
+                      <span>Abrechnungsstatus</span>
+                      <select id="doc-edit-billing-status">
+                        <option value="">– Nicht gesetzt –</option>
+                        <option value="not_submitted">Nicht eingereicht</option>
+                        <option value="submitted">Eingereicht</option>
+                        <option value="reimbursed">Erstattet</option>
+                        <option value="partial">Teilerstattet</option>
+                        <option value="rejected">Abgelehnt</option>
+                        <option value="not_applicable">Nicht relevant</option>
+                      </select>
+                    </label>
+                    <label class="field-label">
+                      <span>Abrechnungs-Referenz</span>
+                      <input type="text" id="doc-edit-billing-ref" placeholder="z. B. ABR-2026-01 / Datum" />
+                    </label>
+                  </div>
                 </div>
-                <div class="form-grid-2">
+
+                <!-- Sektion: Rechnungsdaten -->
+                <div id="doc-section-invoice">
+                  <div class="form-section-title">Rechnungsdaten (Zahlung an Arzt / Apotheke)</div>
+                  <div class="form-grid-2">
+                    <label class="field-label">
+                      <span>Rechnungsnummer</span>
+                      <input type="text" id="doc-edit-inv-number" />
+                    </label>
+                    <label class="field-label">
+                      <span>Patienten- / Auftragsnr.</span>
+                      <input type="text" id="doc-edit-inv-patient-no" placeholder="optional" />
+                    </label>
+                  </div>
+                  <div class="form-grid-2">
+                    <label class="field-label">
+                      <span>Rechnungsdatum</span>
+                      <input type="date" id="doc-edit-inv-date" />
+                    </label>
+                    <label class="field-label">
+                      <span>Fällig am</span>
+                      <input type="date" id="doc-edit-inv-due" />
+                    </label>
+                  </div>
+                  <div class="form-grid-2">
+                    <label class="field-label">
+                      <span>Betrag (€)</span>
+                      <input type="number" step="0.01" id="doc-edit-inv-amount" placeholder="0.00" />
+                    </label>
+                    <label class="field-label">
+                      <span>Zahlungsstatus</span>
+                      <select id="doc-edit-inv-status">
+                        <option value="unknown">Unbekannt</option>
+                        <option value="open">Offen</option>
+                        <option value="paid">Bezahlt</option>
+                      </select>
+                    </label>
+                  </div>
                   <label class="field-label">
-                    <span>Fällig am</span>
-                    <input type="date" id="doc-edit-inv-due" />
+                    <span>Diagnose(n)</span>
+                    <textarea id="doc-edit-inv-diagnosis" rows="2" placeholder="Extrahierte Diagnose(n) …"></textarea>
                   </label>
-                  <label class="field-label">
-                    <span>Zahlungsstatus</span>
-                    <select id="doc-edit-inv-status">
-                      <option value="unknown">Unbekannt</option>
-                      <option value="open">Offen</option>
-                      <option value="paid">Bezahlt</option>
-                    </select>
-                  </label>
+                  <div id="doc-invoice-positions-box" class="ins-positions-box" hidden></div>
                 </div>
+
+                <div id="doc-medical-index-box" class="ins-positions-box" hidden></div>
 
                 <label class="field-label">
                   <span>Notizen</span>
@@ -505,6 +1913,416 @@
               <div class="empty-state" id="aerzte-pdf-empty">PDF- / Dokument-Vorschau erscheint hier.</div>
               <iframe id="aerzte-pdf-frame" title="Dokument-Vorschau" hidden></iframe>
               <img id="aerzte-img-preview" alt="Dokument-Vorschau" hidden />
+            </div>
+          </div>
+        </div>
+
+        <!-- Details: Ärzte – Auswertung Labor (Matrix X = Datum, Y = Wert) -->
+        <div class="pane-view" id="details-view-aerzte-labor" hidden>
+          <div class="pane-header">
+            <div class="list-header-title">
+              <h2>Auswertung Labor · Zeitverlauf</h2>
+              <span class="subtitle" id="lab-matrix-subtitle">X = Datum (Dokument Labor) · Y = Laborwert · Zelle = Wert</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-lab-toggle-filters" title="Filter-Spalte ein-/ausblenden">◀ Filter</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-lab-sort-order" title="Zeitliche Sortierung umkehren">Neueste zuerst</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-lab-export-csv" title="Aktuelle Ansicht als CSV exportieren">↓ CSV</button>
+            </div>
+          </div>
+
+          <div class="lab-matrix-wrap" id="lab-matrix-wrap">
+            <div class="empty-state">Lade Laborwert-Matrix …</div>
+          </div>
+
+          <div class="lab-cell-detail" id="lab-cell-detail">
+            <span class="subtitle">Tipp: Klicke auf einen Wert in der Tabelle für Details &amp; Direktlink zum Original-PDF.</span>
+          </div>
+        </div>
+
+        <!-- Details: Ärzte – Medikamente Matrix -->
+        <div class="pane-view" id="details-view-aerzte-medikamente" hidden>
+          <div class="pane-header">
+            <div class="list-header-title">
+              <h2>Medikamente · Zeitverlauf</h2>
+              <span class="subtitle" id="med-matrix-subtitle">Y = Medikament · X = Zeit (Rezepte) · Zelle = Menge &amp; Preis</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-med-toggle-filters" title="Filter-Spalte ein-/ausblenden">◀ Filter</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-med-sort-order" title="Zeitliche Sortierung umkehren">Neueste zuerst</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-med-export-csv" title="Aktuelle Ansicht als CSV exportieren">↓ CSV</button>
+            </div>
+          </div>
+
+          <div class="lab-matrix-wrap" id="med-matrix-wrap">
+            <div class="empty-state">Lade Medikamenten-Matrix …</div>
+          </div>
+
+          <div class="lab-cell-detail" id="med-cell-detail">
+            <span class="subtitle">Tipp: Klicke auf eine Zelle für Details (Menge, Packung, Preis, PZN, Arzt) &amp; Direktlink zum Original-Rezept.</span>
+          </div>
+        </div>
+
+        <!-- Details: Standard Life Vertragsdaten -->
+        <div class="pane-view" id="details-view-standard-life" hidden>
+          <div class="pane-header">
+            <h2>Standard Life · Vertragsdaten</h2>
+          </div>
+          <div class="details-scroll" id="sl-details-body"></div>
+        </div>
+
+        <!-- Details: Allianz Vertragsdaten -->
+        <div class="pane-view" id="details-view-allianz" hidden>
+          <div class="pane-header">
+            <h2>Allianz · Vertragsdaten</h2>
+          </div>
+          <div class="details-scroll" id="az-details-body"></div>
+        </div>
+
+        <!-- Details: Rentenversicherung (BfA) Vertragsdaten -->
+        <div class="pane-view" id="details-view-rentenversicherung-bfa" hidden>
+          <div class="pane-header">
+            <h2>Rentenversicherung (BfA) · Rentenkonto</h2>
+          </div>
+          <div class="details-scroll" id="rv-details-body"></div>
+        </div>
+
+        <!-- Details: BMW Altersvorsorge Vertragsdaten -->
+        <div class="pane-view" id="details-view-bmw-altersvorsorge" hidden>
+          <div class="pane-header">
+            <h2>BMW Altersvorsorge · Vertragsdaten</h2>
+          </div>
+          <div class="details-scroll" id="bmw-details-body"></div>
+        </div>
+
+        <!-- Details: Standard Life Live-Browser -->
+        <div class="pane-view" id="details-view-standard-life-browser" hidden>
+          <div class="pane-header browser-toolbar">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-sl-browser-back" title="Zurück">←</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-sl-browser-reload" title="Neu laden">↻</button>
+            <input type="text" class="browser-url-bar" id="sl-browser-url-bar" readonly value="https://my.standardlife.de/slcontroller/login/page.login.xhtml" />
+            <span class="pill pill-muted" id="sl-browser-conn-pill">Getrennt</span>
+          </div>
+          <div class="browser-stage">
+            <div class="browser-placeholder" id="sl-browser-placeholder">
+              <div class="browser-placeholder-card">
+                <h3>My Standard Life Live-Browser</h3>
+                <p>Starte den Portal-Import links, logge dich manuell ein und klicke danach auf „Daten jetzt auslesen &amp; speichern“.</p>
+                <button type="button" class="btn btn-primary" id="btn-sl-placeholder-start">Standard-Life-Portal öffnen</button>
+              </div>
+            </div>
+            <canvas id="sl-browser-canvas" width="1280" height="820" tabindex="0" aria-label="My Standard Life Live-Browser"></canvas>
+          </div>
+        </div>
+
+        <!-- Details: Platzhalter -->
+        <div class="pane-view" id="details-view-placeholder" hidden>
+          <div class="pane-header">
+            <h2 id="placeholder-details-title">Hinweis</h2>
+          </div>
+          <div class="details-scroll" id="placeholder-details-body"></div>
+        </div>
+
+        <!-- Details: Scan / Index – Posteingang (Index-Maske + PDF-Preview) -->
+        <div class="pane-view" id="details-view-index-inbox" hidden>
+          <div class="pane-header">
+            <div class="list-header-title">
+              <h2 id="idx-detail-filename">Kein Dokument ausgewählt</h2>
+              <span class="subtitle" id="idx-detail-meta">Wähle links ein gescanntes PDF aus.</span>
+            </div>
+            <div class="btn-row-compact">
+              <span class="pill pill-muted" id="idx-match-pill" hidden>–</span>
+              <a id="idx-open-external" class="btn btn-ghost btn-sm" href="#" target="_blank" rel="noopener" hidden>↗ Extern</a>
+            </div>
+          </div>
+
+          <div class="aerzte-split" id="idx-split">
+            <div class="aerzte-meta-pane" id="idx-form-pane">
+              <div class="empty-state" id="idx-form-empty">
+                Wähle links ein PDF aus dem Scan-Posteingang aus, um Index-Maske und PDF-Vorschau zu öffnen.
+              </div>
+
+              <form id="idx-index-form" class="aerzte-meta-form" hidden>
+                <!-- Vorschläge & KI-Assistent (immer verfügbar) -->
+                <div class="idx-assist-box">
+                  <div class="idx-assist-head">
+                    <strong>Vorschläge &amp; Assistent</strong>
+                    <div class="btn-row-compact">
+                      <button type="button" class="btn btn-ghost btn-xs" id="btn-idx-reanalyze">⚡ Lokal prüfen</button>
+                      <button type="button" class="btn btn-primary btn-xs" id="btn-idx-ai-suggest">✦ KI-Vorschlag</button>
+                    </div>
+                  </div>
+                  <div class="subtitle" id="idx-proposal-hint">–</div>
+                  <div class="idx-ai-card" id="idx-ai-card" hidden>
+                    <div class="idx-assist-head">
+                      <strong id="idx-ai-title">✦ KI-Vorschlag</strong>
+                      <span class="pill pill-muted" id="idx-ai-confidence">–</span>
+                    </div>
+                    <div class="idx-ai-body" id="idx-ai-body"></div>
+                    <div class="subtitle" id="idx-ai-stats" hidden></div>
+                    <div class="btn-row-compact">
+                      <button type="button" class="btn btn-primary btn-xs" id="btn-idx-ai-adopt">Übernehmen</button>
+                      <button type="button" class="btn btn-secondary btn-xs" id="btn-idx-ai-teach" hidden>💡 KI-Hinweis merken</button>
+                      <button type="button" class="btn btn-ghost btn-xs" id="btn-idx-ai-refresh" hidden>↻ Neu prüfen</button>
+                      <button type="button" class="btn btn-ghost btn-xs" id="btn-idx-ai-close">Schließen</button>
+                    </div>
+                    <div id="idx-ai-teach-box" hidden style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);">
+                      <label class="field-label">
+                        <span>Dauerhafter KI-Hinweis (wird ab sofort bei jedem KI-Vorschlag berücksichtigt)</span>
+                        <textarea id="idx-ai-teach-input" rows="2" placeholder="z. B. Rechnungen von Firma XY gehören immer in Ordner Wohnung/Goeppingen Weingaerten/…"></textarea>
+                      </label>
+                      <div class="btn-row-compact" style="margin-top: 6px;">
+                        <button type="button" class="btn btn-primary btn-xs" id="btn-idx-ai-teach-save-retry">Speichern &amp; neu prüfen</button>
+                        <button type="button" class="btn btn-secondary btn-xs" id="btn-idx-ai-teach-save">Nur speichern</button>
+                        <button type="button" class="btn btn-ghost btn-xs" id="btn-idx-ai-teach-cancel">Abbrechen</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Mehrstufiger Zielordner (Ebene 1-4 + Schnellsuche) -->
+                <div class="idx-section-head">
+                  <span class="form-section-title">Zielordner (Ebene 1–4)</span>
+                  <button type="button" class="btn btn-ghost btn-xs" id="btn-idx-new-folder">+ Unterordner</button>
+                </div>
+
+                <div class="idx-quick-wrap">
+                  <input type="text" id="idx-folder-quick" placeholder="Schnellsuche z. B. »Weingaerten Wasser« oder »BMW Personal« …" autocomplete="off" />
+                  <div class="idx-quick-results" id="idx-folder-quick-results" hidden></div>
+                </div>
+
+                <div class="form-grid-2">
+                  <label class="field-label">
+                    <span>Ebene 1 (Hauptordner)</span>
+                    <select id="idx-lvl-1"></select>
+                  </label>
+                  <label class="field-label">
+                    <span>Ebene 2 (Unterordner)</span>
+                    <select id="idx-lvl-2"></select>
+                  </label>
+                </div>
+                <div class="form-grid-2">
+                  <label class="field-label">
+                    <span>Ebene 3 (Tiefer Ordner)</span>
+                    <select id="idx-lvl-3"></select>
+                  </label>
+                  <label class="field-label">
+                    <span>Ebene 4 (Optional)</span>
+                    <select id="idx-lvl-4"></select>
+                  </label>
+                </div>
+
+                <div class="form-grid-2">
+                  <label class="field-label">
+                    <span>Dokumentdatum</span>
+                    <input type="date" id="idx-doc-date" />
+                  </label>
+                  <label class="field-label">
+                    <span>Schlagwörter / Tags</span>
+                    <input type="text" id="idx-tags" placeholder="kommagetrennt, z. B. haus, steuer" />
+                  </label>
+                </div>
+                <div class="idx-date-chips" id="idx-date-chips"></div>
+
+                <div class="form-grid-2">
+                  <label class="field-label">
+                    <span>Dokumentname (DocName)</span>
+                    <input type="text" id="idx-doc-name" list="idx-datalist-docname" placeholder="z. B. Honorar, Verdienstnachweis" />
+                    <datalist id="idx-datalist-docname"></datalist>
+                  </label>
+                  <label class="field-label">
+                    <span>Zusatz (DocSubName)</span>
+                    <input type="text" id="idx-doc-subname" list="idx-datalist-docsubname" placeholder="z. B. Salomon, November" />
+                    <datalist id="idx-datalist-docsubname"></datalist>
+                  </label>
+                </div>
+
+                <label class="field-label">
+                  <span>Notizen (optional, für Einzel-JSON)</span>
+                  <input type="text" id="idx-notes" placeholder="Optionale Bemerkung …" />
+                </label>
+
+                <!-- Spezifische Dokument-Metadaten (Rechnung / Vertrag / Positionen) -->
+                <details class="idx-assist-box" id="idx-meta-section">
+                  <summary class="idx-meta-summary">
+                    <strong>Dokument-Metadaten (Rechnung / Vertrag / Positionen)</strong>
+                    <span class="pill pill-muted" id="idx-meta-badge">–</span>
+                  </summary>
+                  <div class="idx-meta-grid">
+                    <div class="form-grid-2">
+                      <label class="field-label">
+                        <span>Kategorie</span>
+                        <select id="idx-meta-category">
+                          <option value="other">Sonstiges</option>
+                          <option value="invoice">Rechnung</option>
+                          <option value="medical">Arztrechnung</option>
+                          <option value="insurance">Versicherung / Abrechnung</option>
+                          <option value="payslip">Gehaltsabrechnung</option>
+                          <option value="contract">Vertrag / Police</option>
+                          <option value="notice">Bescheid / Behörde</option>
+                          <option value="statement">Kontoauszug / Übersicht</option>
+                          <option value="receipt">Beleg / Quittung</option>
+                        </select>
+                      </label>
+                      <label class="field-label">
+                        <span>Absender / Aussteller</span>
+                        <input type="text" id="idx-meta-sender" placeholder="Firma / Praxis / Behörde" />
+                      </label>
+                    </div>
+                    <div class="form-grid-2">
+                      <label class="field-label">
+                        <span>Rechnungs- / Belegnr.</span>
+                        <input type="text" id="idx-meta-invno" placeholder="z. B. RE-2026-1042" />
+                      </label>
+                      <label class="field-label">
+                        <span>Kunden- / Vertrags- / Pat.-Nr.</span>
+                        <input type="text" id="idx-meta-custno" placeholder="z. B. KD-88210" />
+                      </label>
+                    </div>
+                    <div class="form-grid-2">
+                      <label class="field-label">
+                        <span>Gesamtbetrag (€)</span>
+                        <input type="number" step="0.01" id="idx-meta-amount" placeholder="0.00" />
+                      </label>
+                      <label class="field-label">
+                        <span>Fällig am</span>
+                        <input type="date" id="idx-meta-due" />
+                      </label>
+                    </div>
+                    <label class="field-label">
+                      <span>IBAN</span>
+                      <input type="text" id="idx-meta-iban" placeholder="DE…" />
+                    </label>
+                    <div class="idx-section-head">
+                      <span class="subtitle">Rechnungs- / Dokumentpositionen (<span id="idx-items-count">0</span>)</span>
+                      <button type="button" class="btn btn-ghost btn-xs" id="btn-idx-add-item">+ Position</button>
+                    </div>
+                    <div id="idx-items-wrap" class="idx-items-wrap"></div>
+                  </div>
+                </details>
+
+                <div class="idx-preview-box">
+                  <div class="idx-assist-head">
+                    <strong>Zielpfad-Vorschau</strong>
+                    <span class="pill pill-muted" id="idx-target-status-pill">–</span>
+                  </div>
+                  <div class="readonly-link-path" id="idx-target-preview">–</div>
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="idx-opt-backup" checked />
+                    <span>Backup-Kopie in <code>Scan\done\</code> anlegen</span>
+                  </label>
+                </div>
+
+                <div class="btn-row idx-action-row">
+                  <button type="submit" class="btn btn-primary" id="btn-idx-execute">✓ Verschieben &amp; Indexieren</button>
+                  <button type="button" class="btn btn-secondary" id="btn-idx-learn">★ Als Regel lernen</button>
+                  <button type="button" class="btn btn-danger-ghost" id="btn-idx-delete">🗑 Papierkorb</button>
+                </div>
+                <div class="save-feedback" id="idx-action-feedback"></div>
+              </form>
+            </div>
+
+            <div class="aerzte-split-handle" id="idx-split-handle" role="separator" aria-orientation="vertical" title="Maske / PDF-Breite anpassen"></div>
+
+            <div class="aerzte-pdf-pane" id="idx-preview-pane">
+              <div class="idx-preview-tabs">
+                <button type="button" class="btn btn-primary btn-xs idx-prev-tab" data-idx-tab="pdf">PDF-Vorschau</button>
+                <button type="button" class="btn btn-ghost btn-xs idx-prev-tab" data-idx-tab="text">OCR-Text</button>
+                <span class="subtitle" id="idx-ocr-badge"></span>
+              </div>
+              <div class="empty-state" id="idx-pdf-empty">PDF-Vorschau erscheint hier.</div>
+              <iframe id="idx-pdf-frame" title="Scan PDF-Vorschau" hidden></iframe>
+              <pre id="idx-text-view" class="idx-text-view" hidden></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Details: Scan / Index – Verlauf (Einzel-JSON + Undo) -->
+        <div class="pane-view" id="details-view-index-history" hidden>
+          <div class="pane-header">
+            <div class="list-header-title">
+              <h2 id="idx-hist-title">Index-Metadaten (Einzel-JSON)</h2>
+              <span class="subtitle" id="idx-hist-meta-path">Wähle links einen Eintrag aus.</span>
+            </div>
+            <div class="btn-row-compact">
+              <a id="idx-hist-open-pdf" class="btn btn-ghost btn-sm" href="#" target="_blank" rel="noopener" hidden>↗ PDF öffnen</a>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-idx-undo" hidden>↶ Rückgängig (nach Scan\)</button>
+            </div>
+          </div>
+          <div class="details-scroll" id="idx-hist-details">
+            <div class="empty-state" id="idx-hist-empty">Wähle links ein indexiertes Dokument aus, um seine Einzel-JSON-Metadaten anzuzeigen.</div>
+            <pre id="idx-hist-json" class="idx-json-pre" hidden></pre>
+          </div>
+        </div>
+
+        <!-- Details: Scan / Index – Regel-Editor & Test-Konsole -->
+        <div class="pane-view" id="details-view-index-rules" hidden>
+          <div class="pane-header">
+            <h2 id="idx-rule-editor-title">Regel bearbeiten &amp; testen</h2>
+            <button type="button" class="btn btn-danger-ghost btn-sm" id="btn-idx-rule-delete" hidden>Regel löschen</button>
+          </div>
+          <div class="details-scroll">
+            <form id="idx-rule-form" class="aerzte-meta-form">
+              <input type="hidden" id="idx-rule-id" />
+              <div class="form-grid-2">
+                <label class="field-label">
+                  <span>Regelname</span>
+                  <input type="text" id="idx-rule-name" required placeholder="z. B. Stadtwerke Bad Reichenhall" />
+                </label>
+                <label class="field-label">
+                  <span>Zielordner (mehrstufig, unterstützt {year})</span>
+                  <input type="text" id="idx-rule-target" required placeholder="z. B. Wohnung/Goeppingen Weingaerten/Wasser, Abwasser" />
+                </label>
+              </div>
+              <div class="form-grid-2">
+                <label class="field-label">
+                  <span>DocName (optional, unterstützt {condN:1})</span>
+                  <input type="text" id="idx-rule-docname" placeholder="z. B. Stadtwerke" />
+                </label>
+                <label class="field-label">
+                  <span>DocSubName (optional)</span>
+                  <input type="text" id="idx-rule-docsubname" placeholder="z. B. Abrechnung" />
+                </label>
+              </div>
+              <label class="field-label">
+                <span>Bedingungen (eine Regex pro Zeile, UND-verknüpft)</span>
+                <textarea id="idx-rule-conditions" rows="3" required placeholder="stadtwerke&#10;Bad\s+Reichenhall"></textarea>
+              </label>
+              <label class="field-label">
+                <span>Ausschluss-Regex (optional, eine pro Zeile)</span>
+                <textarea id="idx-rule-excludes" rows="2" placeholder="Optional: wenn dies vorkommt, greift Regel nicht"></textarea>
+              </label>
+              <div class="form-grid-2">
+                <label class="field-label">
+                  <span>Priorität</span>
+                  <input type="number" id="idx-rule-priority" value="110" />
+                </label>
+                <label class="field-label">
+                  <span>Tags (kommagetrennt)</span>
+                  <input type="text" id="idx-rule-tags" placeholder="z. B. wohnung, strom" />
+                </label>
+              </div>
+              <div class="btn-row">
+                <label class="checkbox-label"><input type="checkbox" id="idx-rule-enabled" checked /> Aktiv</label>
+                <label class="checkbox-label"><input type="checkbox" id="idx-rule-stop" /> Stop-Regel (beendet weitere Prüfung)</label>
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-primary" id="btn-idx-rule-save">Regel speichern</button>
+                <span class="save-feedback" id="idx-rule-feedback"></span>
+              </div>
+            </form>
+
+            <div class="card idx-test-card">
+              <div class="card-title">Live-Regel-Test-Konsole</div>
+              <label class="field-label">
+                <span>Beispieltext (oder Text aus einem Scan-PDF einfügen)</span>
+                <textarea id="idx-rule-test-text" rows="4" placeholder="Text hier einfügen …"></textarea>
+              </label>
+              <div class="btn-row">
+                <input type="date" id="idx-rule-test-date" />
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-idx-rule-test">▶ Gegen alle Regeln testen</button>
+              </div>
+              <div id="idx-rule-test-result" class="idx-test-output">Noch kein Test ausgeführt.</div>
             </div>
           </div>
         </div>
@@ -581,7 +2399,168 @@
     </div>
   </div>
 
+  <!-- Modal: Versicherungen Quell-Ordner konfigurieren -->
+  <div class="modal-backdrop" id="ins-config-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="ins-config-title">
+      <div class="modal-header">
+        <h3 id="ins-config-title">uniVersa-Quellordner konfigurieren</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-ins-cfg-close">✕</button>
+      </div>
+      <form id="ins-config-form" class="modal-body">
+        <label class="field-label">
+          <span>Pfad zu den uniVersa-Dokumenten</span>
+          <input type="text" id="ins-cfg-source-root" required placeholder="D:\Users\Sachindra\Documents\Versicherungen\uniVersa" />
+        </label>
+        <p class="subtitle">
+          Unterordner <code>Abrechnungen/</code> und <code>Vertragsdokumente/</code> werden automatisch zur Vorklassifizierung genutzt. Bestehende Dateien werden beim Scan nur gelesen und niemals verändert.
+        </p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="btn-ins-cfg-cancel">Abbrechen</button>
+          <button type="submit" class="btn btn-primary">Speichern &amp; Scannen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Als Regel lernen -->
+  <div class="modal-backdrop" id="idx-learn-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="idx-learn-title">
+      <div class="modal-header">
+        <h3 id="idx-learn-title">★ Neue Regel aus diesem Dokument lernen</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-idx-learn-close">✕</button>
+      </div>
+      <form id="idx-learn-form" class="modal-body">
+        <label class="field-label">
+          <span>Regelname</span>
+          <input type="text" id="idx-learn-name" required />
+        </label>
+        <label class="field-label">
+          <span>Zielordner (mehrstufig)</span>
+          <input type="text" id="idx-learn-target" required />
+        </label>
+        <div class="field-label">
+          <span>Vorgeschlagene Schlüsselwörter (anklicken zum Hinzufügen)</span>
+          <div class="idx-date-chips" id="idx-learn-chips"></div>
+        </div>
+        <label class="field-label">
+          <span>Bedingungen (eine Regex / ein Keyword pro Zeile, UND-verknüpft)</span>
+          <textarea id="idx-learn-conditions" rows="3" required></textarea>
+        </label>
+        <div class="form-grid-2">
+          <label class="field-label">
+            <span>DocName</span>
+            <input type="text" id="idx-learn-docname" />
+          </label>
+          <label class="field-label">
+            <span>DocSubName</span>
+            <input type="text" id="idx-learn-docsubname" />
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="btn-idx-learn-cancel">Abbrechen</button>
+          <button type="submit" class="btn btn-primary">Regel speichern</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Neuer Unterordner -->
+  <div class="modal-backdrop" id="idx-folder-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="idx-folder-title">
+      <div class="modal-header">
+        <h3 id="idx-folder-title">+ Neuen Ziel-Unterordner anlegen</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-idx-folder-close">✕</button>
+      </div>
+      <form id="idx-folder-form" class="modal-body">
+        <label class="field-label">
+          <span>Relativer Pfad unter Ziel-Basisordner (z. B. Steuer/2026/Spenden)</span>
+          <input type="text" id="idx-folder-relpath" required placeholder="Wohnung/Goeppingen Weingaerten/Neuer Ordner" />
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="btn-idx-folder-cancel">Abbrechen</button>
+          <button type="submit" class="btn btn-primary">Ordner anlegen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Index Client Konfiguration -->
+  <div class="modal-backdrop" id="idx-config-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="idx-config-title">
+      <div class="modal-header">
+        <h3 id="idx-config-title">⚙ Scan / Index Client · Konfiguration</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-idx-cfg-close">✕</button>
+      </div>
+      <form id="idx-config-form" class="modal-body">
+        <label class="field-label">
+          <span>Scan-Eingangsordner</span>
+          <input type="text" id="idx-cfg-scan-root" required />
+        </label>
+        <label class="field-label">
+          <span>Ziel-Basisordner</span>
+          <input type="text" id="idx-cfg-target-root" required />
+        </label>
+        <div class="form-grid-2">
+          <label class="field-label">
+            <span>Backup-Ordner (done)</span>
+            <input type="text" id="idx-cfg-backup-dir" />
+          </label>
+          <label class="field-label">
+            <span>Papierkorb-Ordner (deleted)</span>
+            <input type="text" id="idx-cfg-trash-dir" />
+          </label>
+        </div>
+        <label class="field-label">
+          <span>Ausgeschlossene System-Ordner (kommagetrennt)</span>
+          <input type="text" id="idx-cfg-excluded" />
+        </label>
+        <div class="form-grid-2">
+          <label class="field-label">
+            <span>Ignorierte Daten (z. B. Geburtsdatum, YYYY-MM-DD)</span>
+            <input type="text" id="idx-cfg-ignored-dates" placeholder="1975-05-12" />
+          </label>
+          <label class="field-label">
+            <span>KI-Modell (z. B. gemini-helium, gemini-4-neon)</span>
+            <input type="text" id="idx-cfg-ai-model" placeholder="gemini-helium" />
+          </label>
+        </div>
+        <label class="field-label">
+          <span>KI Keystore-Name (Windows Credential Manager; Fallback: GEMINI_API_KEY)</span>
+          <input type="text" id="idx-cfg-ai-keystore" placeholder="home-office-gemini" />
+        </label>
+        <label class="field-label">
+          <span>Persönliche KI-Merkregeln / Hinweise (eine Regel pro Zeile – wird automatisch an die KI übergeben)</span>
+          <textarea id="idx-cfg-ai-notes" rows="3" placeholder="z. B. Dokumente für Heidi Suri immer nach Heidi&#10;Rechnungen zur Weingärtenstraße immer unter Wohnung/Goeppingen Weingaerten/..."></textarea>
+        </label>
+        <label class="field-label">
+          <span>KI System-Anweisung</span>
+          <textarea id="idx-cfg-ai-system" rows="2"></textarea>
+        </label>
+        <div class="idx-section-head">
+          <span class="subtitle">KI-Prompt-Vorlage (Platzhalter: <code>{filename}</code>, <code>{default_date}</code>, <code>{folders}</code>, <code>{learning_context}</code>, <code>{text_excerpt}</code>)</span>
+          <button type="button" class="btn btn-ghost btn-xs" id="btn-idx-cfg-reset-prompt">Standard wiederherstellen</button>
+        </div>
+        <textarea id="idx-cfg-ai-prompt" rows="6"></textarea>
+        <label class="checkbox-label"><input type="checkbox" id="idx-cfg-backup-enabled" checked /> Backup-Kopie nach <code>Scan\done\</code> standardmäßig aktiv</label>
+        <label class="checkbox-label"><input type="checkbox" id="idx-cfg-auto-ocr" checked /> PDF ohne OCR automatisch per Windows-OCR konvertieren</label>
+        <label class="checkbox-label"><input type="checkbox" id="idx-cfg-auto-rescan" checked /> Automatischer Re-Scan von <code>Ärzte</code> / <code>Versicherungen</code></label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="btn-idx-cfg-cancel">Abbrechen</button>
+          <button type="submit" class="btn btn-primary">Speichern</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="/static/app.js"></script>
   <script src="/static/documents.js"></script>
+  <script src="/static/lab_analytics.js"></script>
+  <script src="/static/medication_analytics.js"></script>
+  <script src="/static/versicherungen.js"></script>
+  <script src="/static/standard_life.js"></script>
+  <script src="/static/allianz.js"></script>
+  <script src="/static/bmw_altersvorsorge.js"></script>
+  <script src="/static/rentenversicherung_bfa.js"></script>
+  <script src="/static/index_client.js"></script>
 </body>
 </html>

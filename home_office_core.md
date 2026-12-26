@@ -18,9 +18,9 @@ examples:
 
 | | |
 |---|---|
-| **Purpose** | Unified core for personal Home-Office data: (1) Banking & finance ETL (`ETL_SSKM`), multi-bank storage, validation, queries & statistics; (2) Medical/document metadata management (`Aerzte`) with strictly read-only links to original files on disk. |
-| **Data** | Outside this prompt under `data\`:<br>• `data\banken\accounts.json` & `data\banken\transactions.jsonl` (banking)<br>• `data\aerzte\config.json` & `data\aerzte\documents.jsonl` (medical/document metadata)<br>Raw CSV exports (`data\sskm_umsaetze_YYYY-MM-DD.csv`) and original document folders (e.g. `D:\Users\Sachindra\Documents\Aerzte`) are **strictly read-only** and are never modified, renamed, or polluted with sidecar files. |
-| **Naming** | Keys, ids, folder names, enums and commands in English; human-readable messages and labels in German. Account ids kebab-case `^[a-z0-9]+(-[a-z0-9]+)*$`. Transaction ids `^txn_[0-9a-f]{16}$`. Document ids `^doc_[0-9a-f]{16}$`. |
+| **Purpose** | Unified core for personal Home-Office data: (1) Banking & finance ETL (`ETL_SSKM`), multi-bank storage, validation, queries & statistics; (2) Medical/document metadata management (`Aerzte`) with strictly read-only links to original files on disk; (3) Insurance document metadata management (`Versicherungen`, multi-provider, initial `universa` Krankenversicherung) for Abrechnungen and Vertragsdokumente (Beitrag). |
+| **Data** | Outside this prompt under `data\`:<br>• `data\banken\accounts.json` & `data\banken\transactions.jsonl` (banking)<br>• `data\aerzte\config.json` & `data\aerzte\documents.jsonl` (medical/document metadata)<br>• `data\versicherungen\config.json` & `data\versicherungen\documents.jsonl` (insurance metadata)<br>Raw CSV exports (`data\sskm_umsaetze_YYYY-MM-DD.csv`) and original document folders (e.g. `D:\Users\Sachindra\Documents\Aerzte`, `D:\Users\Sachindra\Documents\Versicherungen\uniVersa`) are **strictly read-only** during scans and are never modified, renamed, or polluted with sidecar files. |
+| **Naming** | Keys, ids, folder names, enums and commands in English; human-readable messages and labels in German. Account ids kebab-case `^[a-z0-9]+(-[a-z0-9]+)*$`. Transaction ids `^txn_[0-9a-f]{16}$`. Document ids `^doc_[0-9a-f]{16}$`. Insurance document ids `^ins_[0-9a-f]{16}$`. |
 | **References** | Transactions reference accounts via `account_id`. Documents reference original files via read-only `source_path` (absolute path) and `source_relpath`, and may optionally reference a bank booking via `invoice.transaction_id`. |
 | **Interface** | One function `handle(command_json: str) -> str` – JSON command in, JSON answer out – plus CLI (`python -m core <subcommand>`). No HTTP, no web server. |
 | **Used by** | CLI (`core.cli`), tests, and unified web UI (`web\`). |
@@ -44,8 +44,8 @@ examples:
 - Code files for the core live exclusively in `core\`. Never write code or data into this prompt.
 - Never write hash files into the project root. The code hash lives in `core\.hash\home_office_core.sha256`.
 - `HOME_OFFICE_HOME` points to the project root (default: parent directory of `core\` if unset).
-- At runtime the core package **reads** `<HOME_OFFICE_HOME>\data\banken\*`, `<HOME_OFFICE_HOME>\data\aerzte\*`, source CSV files under `<HOME_OFFICE_HOME>\data\`, and configured document source folders (strictly read-only).
-- At runtime the core package **writes only** inside `<HOME_OFFICE_HOME>\data\banken\` (`accounts.json`, `transactions.jsonl`) and `<HOME_OFFICE_HOME>\data\aerzte\` (`config.json`, `documents.jsonl`) – always atomically via temp file + `os.replace`, UTF-8, `ensure_ascii=False`, final newline. It **never** modifies, renames, moves, or creates sidecar files inside original document folders or raw export files.
+- At runtime the core package **reads** `<HOME_OFFICE_HOME>\data\banken\*`, `<HOME_OFFICE_HOME>\data\aerzte\*`, `<HOME_OFFICE_HOME>\data\versicherungen\*`, source CSV files under `<HOME_OFFICE_HOME>\data\`, and configured document source folders (strictly read-only).
+- At runtime the core package **writes only** inside `<HOME_OFFICE_HOME>\data\banken\` (`accounts.json`, `transactions.jsonl`), `<HOME_OFFICE_HOME>\data\aerzte\` (`config.json`, `documents.jsonl`), and `<HOME_OFFICE_HOME>\data\versicherungen\` (`config.json`, `documents.jsonl`) – always atomically via temp file + `os.replace`, UTF-8, `ensure_ascii=False`, final newline. It **never** modifies, renames, moves, or creates sidecar files inside original document folders or raw export files.
 - The core package starts no servers and makes no network requests. Only the CLI `--fetch` option may invoke `<HOME_OFFICE_HOME>\scripts\sskm_export.py` as a subprocess.
 
 ## Step 1 – Check the cache
@@ -76,18 +76,25 @@ Exception #1. Python 3 package `core`, structured as in **Code structure** (end 
 | Command | Request | Answer |
 |---|---|---|
 | `ETL_SSKM` | `{input_path?: str, include_pending?: bool, dry_run?: bool}` | `{ok, source: "sskm", input_file, dry_run, total_rows, inserted, skipped_duplicate, skipped_pending, total_in_store, auto_created_accounts, warnings}` |
-| `VALIDATE` | `{}` | `{ok, errors: [{where, message}], warnings: [{where, message}], counts: {accounts, transactions, booked, pending, documents, open_invoices}}` |
+| `VALIDATE` | `{}` | `{ok, errors: [{where, message}], warnings: [{where, message}], counts: {accounts, transactions, booked, pending, documents, open_invoices, insurance_documents, insurance_needs_review}}` |
 | `TRANSACTIONS` | `{source?, account_id?, date_from?, date_to?, query?, min_amount?, max_amount?, limit?, offset?}` | `{total, count, transactions: [...]}` |
 | `STATS` | `{source?, account_id?, date_from?, date_to?}` | `{total_count, first_date, last_date, by_currency: {<cur>: {count, income_total, expense_total, net_total}}, accounts: [{account_id, name, institution, account_type, count, first_date, last_date, by_currency}]}` |
 | `ACCOUNTS` | `{}` | `{count, accounts: [...]}` |
 | `ACCOUNT_SAVE` | `{account: {id, name, institution, account_type, iban?, account_number?, currency?}}` | `{ok, created, account}` |
 | `DOCS_CONFIG` | `{}` | `{source_root, exists, allowed_extensions}` |
 | `DOCS_CONFIG_SAVE` | `{source_root: str}` | `{ok, source_root, exists}` |
-| `DOCS_SCAN` | `{source_root?: str, dry_run?: bool}` | `{ok, source_root, dry_run, scanned_files, inserted, updated, unchanged, missing_on_disk, total_in_store, warnings}` |
+| `DOCS_SCAN` | `{source_root?: str, dry_run?: bool, reparse?: bool}` | `{ok, source_root, dry_run, reparse, scanned_files, inserted, updated, reparsed, unchanged, missing_on_disk, total_in_store, warnings}` |
 | `DOCS_LIST` | `{doc_type?, payment_status?, needs_review?, query?, date_from?, date_to?, limit?, offset?}` | `{total, count, needs_review_count, open_invoices_count, open_invoices_total, by_type: {...}, documents: [...]}` |
 | `DOCS_GET` | `{doc_id: str}` | `{ok, document: {...}, file_exists: bool}` |
 | `DOCS_SAVE` | `{doc_id: str, doc_type?, doc_subtype?, doc_date?, date_precision?, title?, issuer?, recipient?, needs_review?, notes?, invoice?}` | `{ok, document: {...}}` |
 | `DOCS_STATS` | `{}` | `{total_count, needs_review_count, by_type: {...}, invoices: {count, open_count, paid_count, open_total, paid_total, total_amount, currency}}` |
+| `INS_CONFIG` | `{provider?: str}` | `{provider, name, insurance_type, source_root, exists, providers: {...}, allowed_extensions}` |
+| `INS_CONFIG_SAVE` | `{provider?: str, source_root: str, name?: str, insurance_type?: str}` | `{ok, provider, name, insurance_type, source_root, exists}` |
+| `INS_SCAN` | `{provider?: str, source_root?: str, dry_run?: bool, reparse?: bool}` | `{ok, provider, source_root, dry_run, reparse, scanned_files, inserted, updated, reparsed, unchanged, missing_on_disk, total_in_store, last_scan_at, warnings}` |
+| `INS_LIST` | `{provider?, category?, status?, needs_review?, query?, date_from?, date_to?, limit?, offset?}` | `{total, count, needs_review_count, by_category: {...}, summary: {...}, documents: [...]}` |
+| `INS_GET` | `{doc_id: str}` | `{ok, document: {...}, file_exists: bool}` |
+| `INS_SAVE` | `{doc_id: str, category?, doc_subtype?, doc_date?, date_precision?, title?, needs_review?, notes?, settlement?, contract?}` | `{ok, document: {...}}` |
+| `INS_STATS` | `{provider?: str}` | `{total_count, needs_review_count, by_category: {...}, settlements: {...}, contracts: {...}, by_provider: {...}}` |
 
 ---
 
@@ -169,19 +176,33 @@ Exception #1. Python 3 package `core`, structured as in **Code structure** (end 
       "doc_date": "YYYY-MM-DD",
       "date_precision": "day",
       "title": "...",
-      "issuer": {"name": "Dr. Muster", "specialty": null, "iban": null},
+      "issuer": {"name": "Dr. Muster", "specialty": null, "address": null, "iban": null, "bic": null, "bank_name": null, "account_holder": null, "billing_service": null},
       "recipient": null,
       "needs_review": false,
       "notes": null,
       "invoice": {
+        "format_version": "medical_invoice_v1",
         "invoice_number": null,
+        "patient_number": null,
         "customer_number": null,
         "invoice_date": null,
         "due_date": null,
+        "treatment_date_from": null,
+        "treatment_date_to": null,
         "amount_total": null,
+        "subtotal_honorarium": null,
+        "material_costs": null,
+        "positions_sum": null,
         "currency": "EUR",
         "payment_status": "unknown",
         "is_reminder": false,
+        "is_copy": false,
+        "diagnosis": null,
+        "diagnoses": [],
+        "ordered_by": null,
+        "positions": [],
+        "reconciled": null,
+        "rule_flags": [],
         "transaction_id": null
       },
       "imported_at": "ISO-8601",
@@ -190,11 +211,11 @@ Exception #1. Python 3 package `core`, structured as in **Code structure** (end 
     ```
 - **Deterministic `doc_id` (`DocumentScanner`)**:
   - `"doc_" + sha256(file_bytes).hexdigest()[:16]` for files ≤ 50 MB; stat-based fallback (`f"{relpath}|{file_size}|{mtime_ns}"`) above 50 MB.
-- **`DOCS_SCAN`**:
+- **`DOCS_SCAN`, `DocumentClassifier`, `MedicalInvoiceParser` & `MedicalInvoiceRules`**:
   - Walks `source_root` read-only. For each allowed file:
-    - Computes `doc_id`, OS timestamps, and (if `.pdf` and `pymupdf` is available) reads PDF header metadata (`title`, `author`, `creationDate`, `modDate`).
-    - If `doc_id` (or normalized `source_relpath`) already exists in `documents.jsonl`: preserves all user-edited metadata (`doc_type`, `title`, `issuer`, `invoice`, `needs_review`, `notes`, etc.) and only updates `source_path`/`source_relpath`/`file_modified_at` if changed.
-    - If new: inserts initial metadata record (with `needs_review: true` when `doc_type` is `null`).
+    - Computes `doc_id`, OS timestamps, and (if `.pdf` and `pymupdf` is available) reads PDF header metadata and classifies `doc_type` deterministically (`DocumentClassifier`).
+    - For medical invoice PDFs (`doc_type == "invoice"`), deterministically extracts doctor identity/address/bank details (`MedicalIssuerExtractor`), patient/invoice numbers, dates, diagnoses, and GOÄ/GOZ line-item positions (`MedicalTableReader` + `MedicalInvoiceParser`), then applies zero-AI rules (`MedicalInvoiceRules`: Decimal position-to-total reconciliation, Mod-97 IBAN validation & OCR repair, elevated factor detection, reminder/copy/third-party-billing/OCR-missing flags, `needs_review` trigger, German title & notes).
+    - If `doc_id` (or normalized `source_relpath`) already exists in `documents.jsonl`: preserves all user-edited metadata (`payment_status`, `billing_status`, `billing_reference`, `transaction_id`, manual notes) and only updates link fields unless `reparse: true` is passed to refresh deterministic parsed fields.
     - Counts existing records whose `source_path` no longer exists on disk (`missing_on_disk`) without deleting them.
 - **`DOCS_LIST`, `DOCS_GET`, `DOCS_SAVE`, `DOCS_STATS`**:
   - `DOCS_LIST`: filters by `doc_type`, `payment_status` (`unknown`, `open`, `paid`), `needs_review`, `date_from`, `date_to`, `query` (case-insensitive substring match against `title`, `filename`, `source_relpath`, `issuer.name`, `notes`, `invoice.invoice_number`). Sorted `(doc_date or "", doc_id)` descending. Returns `total`, `count`, `needs_review_count`, `open_invoices_count`, `open_invoices_total`, `by_type`, `documents`.
@@ -204,9 +225,33 @@ Exception #1. Python 3 package `core`, structured as in **Code structure** (end 
 
 ---
 
+### Domain 3: Versicherungen (`<HOME_OFFICE_HOME>\data\versicherungen\`)
+
+- **Multi-Provider & Read-Only Scan Principle**:
+  - Original document files under a provider's `source_root` (default for `universa`: `D:\Users\Sachindra\Documents\Versicherungen\uniVersa`, overrideable via `INSURANCE_DOCS_ROOT` env var or `data\versicherungen\config.json`) are **strictly read-only during `INS_SCAN`** and never modified or polluted with sidecar files.
+  - All metadata lives exclusively in `<HOME_OFFICE_HOME>\data\versicherungen\`.
+- **`config.json`**:
+  `{"schema_version": 1, "providers": {"universa": {"name": "uniVersa", "insurance_type": "krankenversicherung", "source_root": "D:\\Users\\Sachindra\\Documents\\Versicherungen\\uniVersa"}}}`
+- **`documents.jsonl`**:
+  - UTF-8, one compact JSON object per line (`ensure_ascii=False`), sorted deterministically by `(doc_date or "", doc_id)`.
+  - Deterministic ID: `"ins_" + sha256(file_bytes).hexdigest()[:16]` (≤ 50 MB) or stat fallback.
+  - Categories (`category`): `abrechnung`, `vertragsdokument` (or `null` when unclassified).
+  - Subtypes (`doc_subtype`): `beitragsanpassung`, `police`, `nachtrag`, `steuerbescheinigung`, `sonstiges` (or `null`).
+  - `settlement` object (for `abrechnung`): `{settlement_number, policy_number?, format_version?, submitted_amount, reimbursed_amount, tariff_benefit_amount?, own_share, deductible_amount?, offset_amount?, payout_amount?, payout_recipients?, currency, status, reconciled?, rule_flags?, annotations?, positions?, aerzte_doc_id, transaction_id}` with `status` in `unknown|open|reimbursed|partial|deductible|rejected`. Each `positions` item stores the 12 uniVersa 2026+ table columns (`receipt_number`, `insured_person`, `description`, `treatment_period`, `treatment_date_from`, `treatment_date_to`, `invoice_amount`, `tariff`, `invoice_share`, `corrected_amount`, `deferred_amount`, `reimbursable_amount`, `tariff_own_share`, `deductible_amount`, `reimbursed_amount`, `is_cancellation`, `is_continuation`, `annotations`, `rule_flags`).
+  - `contract` object (for `vertragsdokument`): `{policy_number, tariff, effective_from, monthly_contribution, employer_subsidy, currency}`.
+- **`INS_SCAN`, `InsuranceClassifier`, `UniversaSettlementParser` & `UniversaRules`**:
+  - Walks the provider's `source_root` read-only. For uniVersa 2026+ Leistungsabrechnung PDFs (`Detaillierte Erläuterung zur Leistungsabrechnung`), deterministically parses all table positions, position/document annotations, payout recipients, BRE notices and offsets via PyMuPDF coordinates (`UniversaTableReader` + `UniversaSettlementParser`) and applies zero-AI business rules (`UniversaRules`: status, Decimal own-share, reconciliation check, rule flags, `needs_review` trigger, German summary notes). For other files, falls back to path/filename heuristics plus lightweight `pymupdf` text inspection (`needs_review: true`). Existing user edits and manual links (`aerzte_doc_id`, `transaction_id`) are preserved; optional `reparse: true` refreshes deterministic uniVersa 2026+ settlement fields.
+- **`INS_LIST`, `INS_GET`, `INS_SAVE`, `INS_STATS`**:
+  - `INS_LIST`: filters by `provider`, `category`, `status`, `needs_review`, `date_from`, `date_to`, `query`. Sorted newest-first. Returns summary aggregates (`by_category`, settlement sums, latest monthly/annual contribution).
+  - `INS_GET`, `INS_SAVE`: read/update metadata atomically without touching `source_path`.
+  - `INS_STATS`: `Decimal`-accurate settlement sums (`submitted_total`, `reimbursed_total`, `own_share_total`, `open_count`) and latest contract contribution (`latest_monthly_contribution`, `annual_contribution`, `latest_effective_from`, `latest_tariff`).
+
+---
+
 ### Validation (`VALIDATE`)
 - Validates `data\banken\accounts.json` and `data\banken\transactions.jsonl` (schema, unique IDs, valid ISO dates, amounts, currencies, status, account references, sort order).
 - Validates `data\aerzte\documents.jsonl` (if present: valid JSON, `schema_version == 1`, valid `doc_id` pattern, unique `doc_id`, valid `doc_type` if set, valid ISO dates, numeric `invoice.amount_total` if set, valid `payment_status`, warning if `source_path` does not exist on disk).
+- Validates `data\versicherungen\documents.jsonl` (if present: valid JSON, `schema_version == 1`, valid `ins_<16-hex>` pattern, unique `doc_id`, valid `category`/`status`/dates/amounts, warning if `source_path` does not exist on disk).
 - `ok` is `len(errors) == 0`.
 
 ---
@@ -214,7 +259,8 @@ Exception #1. Python 3 package `core`, structured as in **Code structure** (end 
 ### CLI (`python -m core <subcommand>`)
 - Global options: `--home <dir>`, `--json`.
 - Banking subcommands: `etl-sskm`, `validate`, `list`, `stats`, `accounts`, `account-save`.
-- Aerzte/Documents subcommands: `docs-config`, `docs-scan [--source PATH] [--dry-run]`, `docs-list [--type T] [--status S] [--query Q] [--needs-review]`, `docs-stats`.
+- Aerzte/Documents subcommands: `docs-config`, `docs-scan [--source PATH] [--dry-run] [--reparse]`, `docs-list [--type T] [--status S] [--query Q] [--needs-review]`, `docs-stats`.
+- Versicherungen subcommands: `ins-config [--provider P]`, `ins-scan [--provider P] [--source PATH] [--dry-run] [--reparse]`, `ins-list [--provider P] [--category C] [--status S] [--query Q] [--needs-review]`, `ins-stats [--provider P]`.
 - Exit code `0` on success, `1` on error.
 
 ---
@@ -230,5 +276,6 @@ Exception #1. Python 3 package `core`, structured as in **Code structure** (end 
 |---|---|---|
 | `core\` | `__init__.py`, `__main__.py`, `constants.py`, `command_handler.py` (`CommandHandler`, plus `handle`) | patterns, fixed tables, package entry points and unified JSON command dispatch |
 | `core\banking\` | `account_store.py` (`AccountStore`), `transaction_store.py` (`TransactionStore`), `transaction_fingerprint.py` (`TransactionFingerprint`), `sskm_csv_parser.py` (`SskmCsvParser`), `sskm_etl.py` (`SskmEtl`), `bank_validator.py` (`BankValidator`), `transaction_query.py` (`TransactionQuery`), `bank_stats.py` (`BankStats`) | banking storage, SSKM ETL, validation, queries and statistics (stdlib-only) |
-| `core\aerzte\` | `document_store.py` (`DocumentStore`), `document_scanner.py` (`DocumentScanner`), `document_query.py` (`DocumentQuery`), `document_stats.py` (`DocumentStats`), `document_validator.py` (`DocumentValidator`) | read-only document scanning, `data\aerzte\` JSONL/config storage, filtering, statistics and validation |
+| `core\aerzte\` | `document_store.py` (`DocumentStore`), `document_classifier.py` (`DocumentClassifier`), `document_scanner.py` (`DocumentScanner`), `document_query.py` (`DocumentQuery`), `document_stats.py` (`DocumentStats`), `document_validator.py` (`DocumentValidator`), `medical_text_normalizer.py` (`MedicalTextNormalizer`), `medical_table_reader.py` (`MedicalTableReader`), `medical_issuer_extractor.py` (`MedicalIssuerExtractor`), `medical_invoice_parser.py` (`MedicalInvoiceParser`), `medical_invoice_rules.py` (`MedicalInvoiceRules`) | read-only document scanning, deterministic Dokumenttyp classification, medical invoice parser & zero-AI rule engine, `data\aerzte\` JSONL/config storage, filtering, statistics and validation |
+| `core\versicherungen\` | `insurance_store.py` (`InsuranceStore`), `insurance_classifier.py` (`InsuranceClassifier`), `insurance_scanner.py` (`InsuranceScanner`), `insurance_query.py` (`InsuranceQuery`), `insurance_stats.py` (`InsuranceStats`), `insurance_validator.py` (`InsuranceValidator`), `universa_table_reader.py` (`UniversaTableReader`), `universa_settlement_parser.py` (`UniversaSettlementParser`), `universa_rules.py` (`UniversaRules`) | multi-provider insurance read-only scanning, deterministic uniVersa 2026+ settlement parser & zero-AI rule engine, `data\versicherungen\` storage, queries, statistics and validation |
 | `core\cli\` | `cli_app.py` (`CliApp`, plus `main`), `table_formatter.py` (`TableFormatter`) | `argparse` CLI, optional `--fetch` subprocess runner, human-readable table output |

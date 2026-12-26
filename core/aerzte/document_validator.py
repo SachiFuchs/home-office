@@ -12,6 +12,7 @@ from core.constants import (
     DOCUMENT_ID_PATTERN,
     ISO_DATE_PATTERN,
     SCHEMA_VERSION,
+    VALID_BILLING_STATUSES,
     VALID_DOC_TYPES,
     VALID_PAYMENT_STATUSES,
 )
@@ -101,6 +102,10 @@ class DocumentValidator:
         if doc_date is not None and (not isinstance(doc_date, str) or not ISO_DATE_PATTERN.match(doc_date)):
             errors.append({"where": where, "message": f"Ungültiges doc_date: {doc_date}"})
 
+        billing_status = rec.get("billing_status")
+        if billing_status is not None and billing_status not in VALID_BILLING_STATUSES:
+            errors.append({"where": where, "message": f"Ungültiger billing_status: {billing_status}"})
+
         inv = rec.get("invoice")
         if inv is not None:
             if not isinstance(inv, dict):
@@ -112,6 +117,20 @@ class DocumentValidator:
                 amount = inv.get("amount_total")
                 if amount is not None and not isinstance(amount, (int, float)):
                     errors.append({"where": where, "message": f"Ungültiger amount_total: {amount}"})
+                for date_key in ("invoice_date", "due_date"):
+                    dval = inv.get(date_key)
+                    if dval is not None and (not isinstance(dval, str) or not ISO_DATE_PATTERN.match(dval)):
+                        errors.append({"where": where, "message": f"Ungültiges {date_key}: {dval}"})
+                positions = inv.get("positions")
+                if positions is not None:
+                    if not isinstance(positions, list):
+                        errors.append({"where": where, "message": "Feld 'invoice.positions' muss eine Liste sein"})
+                    else:
+                        for idx, pos in enumerate(positions):
+                            if not isinstance(pos, dict):
+                                errors.append({"where": where, "message": f"Position #{idx + 1} ist kein Objekt"})
+                            elif pos.get("amount") is not None and not isinstance(pos.get("amount"), (int, float)):
+                                errors.append({"where": where, "message": f"Ungültiger Positionsbetrag #{idx + 1}: {pos.get('amount')}"})
 
         source_path = rec.get("source_path")
         if not isinstance(source_path, str) or not source_path.strip():

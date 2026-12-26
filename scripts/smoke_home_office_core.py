@@ -94,12 +94,30 @@ def run_smoke() -> None:
             assert saved["ok"] is True and saved["document"]["invoice"]["amount_total"] == 99.5
             print("[OK] Aerzte DOCS_SCAN / DOCS_SAVE (Read-Only-Garantie eingehalten)")
 
+            # Versicherungen checks (strictly read-only on source folder)
+            src_ins = Path(tmp_str) / "readonly_universa"
+            (src_ins / "Abrechnungen").mkdir(parents=True, exist_ok=True)
+            (src_ins / "Vertragsdokumente").mkdir(parents=True, exist_ok=True)
+            abr_pdf = src_ins / "Abrechnungen" / "leistungsabrechnung_2026.pdf"
+            ver_pdf = src_ins / "Vertragsdokumente" / "beitragsanpassung_2026.pdf"
+            abr_pdf.write_bytes(b"%PDF-1.4\n%abr-smoke\n")
+            ver_pdf.write_bytes(b"%PDF-1.4\n%ver-smoke\n")
+            icfg = call_core({"command": "INS_CONFIG_SAVE", "provider": "universa", "source_root": str(src_ins)})
+            assert icfg["ok"] is True and icfg["exists"] is True
+            iscan = call_core({"command": "INS_SCAN", "provider": "universa"})
+            assert iscan["ok"] is True and iscan["inserted"] == 2
+            ilist = call_core({"command": "INS_LIST", "provider": "universa"})
+            assert ilist["by_category"]["abrechnung"] == 1
+            assert ilist["by_category"]["vertragsdokument"] == 1
+            print("[OK] Versicherungen INS_SCAN / INS_LIST (Auto-Klassifizierung & Read-Only)")
+
             val = call_core({"command": "VALIDATE"})
             assert val["ok"] is True
             assert val["counts"]["transactions"] == 323
             assert val["counts"]["documents"] == 1
             assert val["counts"]["open_invoices"] == 1
-            print("[OK] VALIDATE über Banken + Ärzte bestanden")
+            assert val["counts"]["insurance_documents"] == 2
+            print("[OK] VALIDATE über Banken + Ärzte + Versicherungen bestanden")
     finally:
         if old_env is None:
             os.environ.pop("HOME_OFFICE_HOME", None)
