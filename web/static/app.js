@@ -104,6 +104,15 @@
     listViewSskmOverview: document.getElementById("list-view-sskm-overview"),
     listViewAccounts: document.getElementById("list-view-accounts"),
     listViewImport: document.getElementById("list-view-import"),
+    listViewBankIng: document.getElementById("list-view-bank-ing"),
+    listViewIngDokumente: document.getElementById("list-view-ing-dokumente"),
+    listViewIngUpdate: document.getElementById("list-view-ing-update"),
+    listViewBankVolksbank: document.getElementById("list-view-bank-volksbank"),
+    listViewVolksbankDokumente: document.getElementById("list-view-volksbank-dokumente"),
+    listViewVolksbankUpdate: document.getElementById("list-view-volksbank-update"),
+    listViewBankAdac: document.getElementById("list-view-bank-adac"),
+    listViewAdacDokumente: document.getElementById("list-view-adac-dokumente"),
+    listViewAdacUpdate: document.getElementById("list-view-adac-update"),
     listViewInsProviders: document.getElementById("list-view-ins-providers"),
     listViewUniversaOverview: document.getElementById("list-view-universa-overview"),
     listViewUniversaVertrag: document.getElementById("list-view-universa-vertrag"),
@@ -114,6 +123,15 @@
     listViewAllianz: document.getElementById("list-view-allianz"),
     listViewBmwAltersvorsorge: document.getElementById("list-view-bmw-altersvorsorge"),
     listViewRentenversicherungBfa: document.getElementById("list-view-rentenversicherung-bfa"),
+    listViewInsHuk: document.getElementById("list-view-ins-huk"),
+    listViewHukDokumente: document.getElementById("list-view-huk-dokumente"),
+    listViewHukUpdate: document.getElementById("list-view-huk-update"),
+    listViewDienstleister: document.getElementById("list-view-dienstleister"),
+    listViewDlEvf: document.getElementById("list-view-dl-evf"),
+    listViewDlEvfUpdate: document.getElementById("list-view-dl-evf-update"),
+    listViewDlEvfDokumente: document.getElementById("list-view-dl-evf-dokumente"),
+    listViewArbeitBmw: document.getElementById("list-view-arbeit-bmw"),
+    listViewBmwDokumente: document.getElementById("list-view-bmw-dokumente"),
     listViewAerzte: document.getElementById("list-view-aerzte"),
     listViewAerzteLabor: document.getElementById("list-view-aerzte-labor"),
     listViewAerzteMedikamente: document.getElementById("list-view-aerzte-medikamente"),
@@ -127,6 +145,15 @@
     detailsViewSskmOverview: document.getElementById("details-view-sskm-overview"),
     detailsViewTransaction: document.getElementById("details-view-transaction"),
     detailsViewBrowser: document.getElementById("details-view-browser"),
+    detailsViewBankIng: document.getElementById("details-view-bank-ing"),
+    detailsViewIngDokumente: document.getElementById("details-view-ing-dokumente"),
+    detailsViewIngUpdate: document.getElementById("details-view-ing-update"),
+    detailsViewBankVolksbank: document.getElementById("details-view-bank-volksbank"),
+    detailsViewVolksbankDokumente: document.getElementById("details-view-volksbank-dokumente"),
+    detailsViewVolksbankUpdate: document.getElementById("details-view-volksbank-update"),
+    detailsViewBankAdac: document.getElementById("details-view-bank-adac"),
+    detailsViewAdacDokumente: document.getElementById("details-view-adac-dokumente"),
+    detailsViewAdacUpdate: document.getElementById("details-view-adac-update"),
     detailsViewInsProviders: document.getElementById("details-view-ins-providers"),
     detailsViewUniversaOverview: document.getElementById("details-view-universa-overview"),
     detailsViewUniversaVertrag: document.getElementById("details-view-universa-vertrag"),
@@ -137,6 +164,15 @@
     detailsViewAllianz: document.getElementById("details-view-allianz"),
     detailsViewBmwAltersvorsorge: document.getElementById("details-view-bmw-altersvorsorge"),
     detailsViewRentenversicherungBfa: document.getElementById("details-view-rentenversicherung-bfa"),
+    detailsViewInsHuk: document.getElementById("details-view-ins-huk"),
+    detailsViewHukDokumente: document.getElementById("details-view-huk-dokumente"),
+    detailsViewHukUpdate: document.getElementById("details-view-huk-update"),
+    detailsViewDienstleister: document.getElementById("details-view-dienstleister"),
+    detailsViewDlEvf: document.getElementById("details-view-dl-evf"),
+    detailsViewDlEvfUpdate: document.getElementById("details-view-dl-evf-update"),
+    detailsViewDlEvfDokumente: document.getElementById("details-view-dl-evf-dokumente"),
+    detailsViewArbeitBmw: document.getElementById("details-view-arbeit-bmw"),
+    detailsViewBmwDokumente: document.getElementById("details-view-bmw-dokumente"),
     detailsViewAerzte: document.getElementById("details-view-aerzte"),
     detailsViewAerzteLabor: document.getElementById("details-view-aerzte-labor"),
     detailsViewAerzteMedikamente: document.getElementById("details-view-aerzte-medikamente"),
@@ -469,17 +505,64 @@
   }
 
   function initNavTree() {
+    function setBranchCollapsed(btn, collapsed) {
+      const key = btn.getAttribute("data-toggle");
+      const target = document.getElementById(`nav-branch-${key}`);
+      if (!target) return;
+      btn.classList.toggle("collapsed", collapsed);
+      btn.setAttribute("aria-expanded", String(!collapsed));
+      target.classList.toggle("hidden", collapsed);
+    }
+
+    function getLevelButtons(level) {
+      return Array.from(document.querySelectorAll(`#nav-pane .nav-level-${level} > .nav-chevron-btn[data-toggle]`));
+    }
+
+    function syncLevelToggleButtons() {
+      const l1Btns = getLevelButtons(1);
+      const l2Btns = getLevelButtons(2);
+      const l1Expanded = l1Btns.some((b) => !b.classList.contains("collapsed"));
+      const l2Expanded = l1Expanded && l2Btns.some((b) => !b.classList.contains("collapsed"));
+
+      const btn1 = document.getElementById("nav-toggle-level-1");
+      const btn2 = document.getElementById("nav-toggle-level-2");
+      if (btn1) {
+        btn1.classList.toggle("active", l1Expanded);
+        btn1.classList.toggle("collapsed", !l1Expanded);
+        btn1.setAttribute("aria-pressed", String(l1Expanded));
+      }
+      if (btn2) {
+        btn2.classList.toggle("active", l2Expanded);
+        btn2.classList.toggle("collapsed", !l2Expanded);
+        btn2.setAttribute("aria-pressed", String(l2Expanded));
+      }
+    }
+
     document.querySelectorAll(".nav-chevron-btn[data-toggle]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        const key = btn.getAttribute("data-toggle");
-        const target = document.getElementById(`nav-branch-${key}`);
-        if (!target) return;
-        const collapsed = btn.classList.toggle("collapsed");
-        btn.setAttribute("aria-expanded", String(!collapsed));
-        target.classList.toggle("hidden", collapsed);
+        const nextCollapsed = !btn.classList.contains("collapsed");
+        setBranchCollapsed(btn, nextCollapsed);
+        syncLevelToggleButtons();
       });
     });
+
+    document.querySelectorAll(".nav-level-toggle-btn[data-nav-level]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const level = Number(btn.getAttribute("data-nav-level"));
+        const isCurrentlyExpanded = btn.classList.contains("active");
+        const nextCollapsed = isCurrentlyExpanded;
+
+        if (level === 2 && !nextCollapsed) {
+          // Ensure level 1 is visible when expanding level 2
+          getLevelButtons(1).forEach((b) => setBranchCollapsed(b, false));
+        }
+        getLevelButtons(level).forEach((b) => setBranchCollapsed(b, nextCollapsed));
+        syncLevelToggleButtons();
+      });
+    });
+
+    syncLevelToggleButtons();
 
     document.querySelectorAll("[data-nav]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -513,6 +596,24 @@
           if (els.filterAccount) els.filterAccount.value = "";
           switchView("paypal-umsaetze");
           loadTransactions();
+        } else if (nav === "bank-ing") {
+          switchView("bank-ing");
+        } else if (nav === "ing-dokumente") {
+          switchView("ing-dokumente");
+        } else if (nav === "ing-update") {
+          switchView("ing-update");
+        } else if (nav === "bank-volksbank") {
+          switchView("bank-volksbank");
+        } else if (nav === "volksbank-dokumente") {
+          switchView("volksbank-dokumente");
+        } else if (nav === "volksbank-update") {
+          switchView("volksbank-update");
+        } else if (nav === "bank-adac") {
+          switchView("bank-adac");
+        } else if (nav === "adac-dokumente") {
+          switchView("adac-dokumente");
+        } else if (nav === "adac-update") {
+          switchView("adac-update");
         } else if (nav === "versicherungen") {
           if (window.HomeOfficeInsurance?.setGroupFilter) {
             window.HomeOfficeInsurance.setGroupFilter(null);
@@ -541,16 +642,11 @@
         } else if (nav === "universa-vertrag") {
           switchView("universa-vertrag");
         } else if (nav === "ins-huk") {
-          openPlaceholderView({
-            activeNav: "nav-ins-huk",
-            title: "HUK Coburg · Später",
-            subtitle: "Sachversicherung (geplant)",
-            cardTitle: "HUK Coburg folgt später",
-            description: "Die Verwaltung von Verträgen, Beitragsrechnungen und Dokumenten für die HUK Coburg ist als Sachversicherung vorgesehen. Dokumente: D:\\Users\\Sachindra\\Documents\\Versicherungen\\HUK Coburg",
-            badge: "Später",
-            detailsTitle: "HUK Coburg",
-            detailsText: "Kategorie: Sachversicherung · Ordner: D:\\Users\\Sachindra\\Documents\\Versicherungen\\HUK Coburg",
-          });
+          switchView("ins-huk");
+        } else if (nav === "huk-dokumente") {
+          switchView("huk-dokumente");
+        } else if (nav === "huk-update") {
+          switchView("huk-update");
         } else if (nav === "ins-standard-life") {
           switchView("ins-standard-life");
         } else if (nav === "ins-bmw-altersvorsorge") {
@@ -585,6 +681,36 @@
           switchView("aerzte-labor");
         } else if (nav === "aerzte-medikamente") {
           switchView("aerzte-medikamente");
+        } else if (nav === "dienstleister") {
+          switchView("dienstleister");
+        } else if (nav === "dl-evf") {
+          switchView("dl-evf");
+        } else if (nav === "dl-evf-update") {
+          switchView("dl-evf-update");
+        } else if (nav === "dl-evf-dokumente") {
+          switchView("dl-evf-dokumente");
+        } else if (nav === "dl-swm") {
+          switchView("dl-swm");
+        } else if (nav === "dl-swm-update") {
+          switchView("dl-swm-update");
+        } else if (nav === "dl-swm-dokumente") {
+          switchView("dl-swm-dokumente");
+        } else if (nav === "dl-telekom") {
+          switchView("dl-telekom");
+        } else if (nav === "dl-telekom-update") {
+          switchView("dl-telekom-update");
+        } else if (nav === "dl-telekom-dokumente") {
+          switchView("dl-telekom-dokumente");
+        } else if (nav === "dl-handyvertrag") {
+          switchView("dl-handyvertrag");
+        } else if (nav === "dl-handyvertrag-update") {
+          switchView("dl-handyvertrag-update");
+        } else if (nav === "dl-handyvertrag-dokumente") {
+          switchView("dl-handyvertrag-dokumente");
+        } else if (nav === "arbeit-bmw") {
+          switchView("arbeit-bmw");
+        } else if (nav === "bmw-dokumente") {
+          switchView("bmw-dokumente");
         } else if (nav === "index-inbox" || nav === "index-history" || nav === "index-rules") {
           switchView(nav);
         }
@@ -700,6 +826,15 @@
       ["bank-overview", els.listViewSskmOverview, els.detailsViewSskmOverview],
       ["bank-umsaetze", els.listViewAccounts, els.detailsViewTransaction],
       ["bank-import", els.listViewImport, els.detailsViewBrowser],
+      ["bank-ing", els.listViewBankIng, els.detailsViewBankIng],
+      ["ing-dokumente", els.listViewIngDokumente, els.detailsViewIngDokumente],
+      ["ing-update", els.listViewIngUpdate, els.detailsViewIngUpdate],
+      ["bank-volksbank", els.listViewBankVolksbank, els.detailsViewBankVolksbank],
+      ["volksbank-dokumente", els.listViewVolksbankDokumente, els.detailsViewVolksbankDokumente],
+      ["volksbank-update", els.listViewVolksbankUpdate, els.detailsViewVolksbankUpdate],
+      ["bank-adac", els.listViewBankAdac, els.detailsViewBankAdac],
+      ["adac-dokumente", els.listViewAdacDokumente, els.detailsViewAdacDokumente],
+      ["adac-update", els.listViewAdacUpdate, els.detailsViewAdacUpdate],
       ["versicherungen-list", els.listViewInsProviders, els.detailsViewInsProviders],
       ["ins-universa", els.listViewUniversaOverview, els.detailsViewUniversaOverview],
       ["universa-vertrag", els.listViewUniversaVertrag, els.detailsViewUniversaVertrag],
@@ -710,6 +845,15 @@
       ["ins-allianz", els.listViewAllianz, els.detailsViewAllianz],
       ["ins-bmw-altersvorsorge", els.listViewBmwAltersvorsorge, els.detailsViewBmwAltersvorsorge],
       ["ins-rentenversicherung-bfa", els.listViewRentenversicherungBfa, els.detailsViewRentenversicherungBfa],
+      ["ins-huk", els.listViewInsHuk, els.detailsViewInsHuk],
+      ["huk-dokumente", els.listViewHukDokumente, els.detailsViewHukDokumente],
+      ["huk-update", els.listViewHukUpdate, els.detailsViewHukUpdate],
+      ["dienstleister", els.listViewDienstleister, els.detailsViewDienstleister],
+      ["dl-evf", els.listViewDlEvf, els.detailsViewDlEvf],
+      ["dl-evf-update", els.listViewDlEvfUpdate, els.detailsViewDlEvfUpdate],
+      ["dl-evf-dokumente", els.listViewDlEvfDokumente, els.detailsViewDlEvfDokumente],
+      ["arbeit-bmw", els.listViewArbeitBmw, els.detailsViewArbeitBmw],
+      ["bmw-dokumente", els.listViewBmwDokumente, els.detailsViewBmwDokumente],
       ["aerzte", els.listViewAerzte, els.detailsViewAerzte],
       ["aerzte-labor", els.listViewAerzteLabor, els.detailsViewAerzteLabor],
       ["aerzte-medikamente", els.listViewAerzteMedikamente, els.detailsViewAerzteMedikamente],
@@ -725,7 +869,13 @@
         ? "bank-umsaetze"
         : isImportView(view)
           ? "bank-import"
-          : view;
+          : view === "dl-swm" || view === "dl-telekom" || view === "dl-handyvertrag"
+            ? "dl-evf"
+            : view === "dl-swm-update" || view === "dl-telekom-update" || view === "dl-handyvertrag-update"
+              ? "dl-evf-update"
+              : view === "dl-swm-dokumente" || view === "dl-telekom-dokumente" || view === "dl-handyvertrag-dokumente"
+                ? "dl-evf-dokumente"
+                : view;
 
     for (const [key, listEl, detEl] of map) {
       const active = effectiveKey === key;
@@ -744,6 +894,15 @@
       "bank-paypal": "nav-bank-paypal",
       "import-paypal": "nav-bank-paypal",
       "paypal-umsaetze": "nav-paypal-umsaetze",
+      "bank-ing": "nav-bank-ing",
+      "ing-dokumente": "nav-ing-dokumente",
+      "ing-update": "nav-ing-update",
+      "bank-volksbank": "nav-bank-volksbank",
+      "volksbank-dokumente": "nav-volksbank-dokumente",
+      "volksbank-update": "nav-volksbank-update",
+      "bank-adac": "nav-bank-adac",
+      "adac-dokumente": "nav-adac-dokumente",
+      "adac-update": "nav-adac-update",
       "versicherungen-list": "nav-versicherungen",
       "ins-universa": "nav-ins-universa",
       "import-universa": "nav-ins-universa",
@@ -753,8 +912,26 @@
       "ins-allianz": "nav-ins-allianz",
       "ins-bmw-altersvorsorge": "nav-ins-bmw-altersvorsorge",
       "ins-rentenversicherung-bfa": "nav-ins-rentenversicherung-bfa",
+      "ins-huk": "nav-ins-huk",
+      "huk-dokumente": "nav-huk-dokumente",
+      "huk-update": "nav-huk-update",
       "aerzte-labor": "nav-aerzte-labor-auswertung",
       "aerzte-medikamente": "nav-aerzte-medikamente",
+      dienstleister: "nav-dienstleister",
+      "dl-evf": "nav-dl-evf",
+      "dl-evf-update": "nav-dl-evf-update",
+      "dl-evf-dokumente": "nav-dl-evf-dokumente",
+      "dl-swm": "nav-dl-swm",
+      "dl-swm-update": "nav-dl-swm-update",
+      "dl-swm-dokumente": "nav-dl-swm-dokumente",
+      "dl-telekom": "nav-dl-telekom",
+      "dl-telekom-update": "nav-dl-telekom-update",
+      "dl-telekom-dokumente": "nav-dl-telekom-dokumente",
+      "dl-handyvertrag": "nav-dl-handyvertrag",
+      "dl-handyvertrag-update": "nav-dl-handyvertrag-update",
+      "dl-handyvertrag-dokumente": "nav-dl-handyvertrag-dokumente",
+      "arbeit-bmw": "nav-arbeit-bmw",
+      "bmw-dokumente": "nav-bmw-dokumente",
       "index-inbox": "nav-index-inbox",
       "index-history": "nav-index-history",
       "index-rules": "nav-index-rules",
@@ -801,12 +978,66 @@
       window.HomeOfficeBmwAltersvorsorge.onActivateOverview();
     } else if (view === "ins-rentenversicherung-bfa" && window.HomeOfficeRentenversicherungBfa) {
       window.HomeOfficeRentenversicherungBfa.onActivateOverview();
+    } else if (view === "ins-huk" && window.HomeOfficeHuk) {
+      window.HomeOfficeHuk.onActivateOverview();
+    } else if (view === "huk-dokumente" && window.HomeOfficeHuk) {
+      window.HomeOfficeHuk.onActivateDocs();
+    } else if (view === "huk-update" && window.HomeOfficeHuk) {
+      window.HomeOfficeHuk.onActivateUpdate();
+    } else if (view === "arbeit-bmw" && window.HomeOfficeArbeit) {
+      window.HomeOfficeArbeit.onActivateOverview();
+    } else if (view === "bmw-dokumente" && window.HomeOfficeArbeit) {
+      window.HomeOfficeArbeit.onActivateDocs();
     } else if (view === "aerzte" && window.HomeOfficeDocs) {
       window.HomeOfficeDocs.onActivate();
     } else if (view === "aerzte-labor" && window.HomeOfficeLabAnalytics) {
       window.HomeOfficeLabAnalytics.onActivate();
     } else if (view === "aerzte-medikamente" && window.HomeOfficeMedicationAnalytics) {
       window.HomeOfficeMedicationAnalytics.onActivate();
+    } else if (view === "dienstleister" && window.HomeOfficeDienstleister) {
+      window.HomeOfficeDienstleister.onActivateProviders();
+    } else if (view === "dl-evf" && window.HomeOfficeDienstleister) {
+      window.HomeOfficeDienstleister.onActivateProviderOverview("evf");
+    } else if (view === "dl-evf-update" && window.HomeOfficeDienstleister) {
+      window.HomeOfficeDienstleister.onActivateProviderUpdate("evf");
+    } else if (view === "dl-evf-dokumente" && window.HomeOfficeDienstleister) {
+      window.HomeOfficeDienstleister.onActivateProviderDocs("evf");
+    } else if (view === "dl-swm" && window.HomeOfficeDienstleister) {
+      window.HomeOfficeDienstleister.onActivateProviderOverview("swm");
+    } else if (view === "dl-swm-update" && window.HomeOfficeDienstleister) {
+      window.HomeOfficeDienstleister.onActivateProviderUpdate("swm");
+    } else if (view === "dl-swm-dokumente" && window.HomeOfficeDienstleister) {
+      window.HomeOfficeDienstleister.onActivateProviderDocs("swm");
+    } else if (view === "dl-telekom" && window.HomeOfficeDienstleister) {
+      window.HomeOfficeDienstleister.onActivateProviderOverview("telekom");
+    } else if (view === "dl-telekom-update" && window.HomeOfficeDienstleister) {
+      window.HomeOfficeDienstleister.onActivateProviderUpdate("telekom");
+    } else if (view === "dl-telekom-dokumente" && window.HomeOfficeDienstleister) {
+      window.HomeOfficeDienstleister.onActivateProviderDocs("telekom");
+    } else if (view === "dl-handyvertrag" && window.HomeOfficeDienstleister) {
+      window.HomeOfficeDienstleister.onActivateProviderOverview("handyvertrag");
+    } else if (view === "dl-handyvertrag-update" && window.HomeOfficeDienstleister) {
+      window.HomeOfficeDienstleister.onActivateProviderUpdate("handyvertrag");
+    } else if (view === "dl-handyvertrag-dokumente" && window.HomeOfficeDienstleister) {
+      window.HomeOfficeDienstleister.onActivateProviderDocs("handyvertrag");
+    } else if (view === "bank-ing" && window.HomeOfficeIng) {
+      window.HomeOfficeIng.onActivateOverview();
+    } else if (view === "ing-dokumente" && window.HomeOfficeIng) {
+      window.HomeOfficeIng.onActivateDocs();
+    } else if (view === "ing-update" && window.HomeOfficeIng) {
+      window.HomeOfficeIng.onActivateUpdate();
+    } else if (view === "bank-volksbank" && window.HomeOfficeVolksbank) {
+      window.HomeOfficeVolksbank.onActivateOverview();
+    } else if (view === "volksbank-dokumente" && window.HomeOfficeVolksbank) {
+      window.HomeOfficeVolksbank.onActivateDocs();
+    } else if (view === "volksbank-update" && window.HomeOfficeVolksbank) {
+      window.HomeOfficeVolksbank.onActivateUpdate();
+    } else if (view === "bank-adac" && window.HomeOfficeAdac) {
+      window.HomeOfficeAdac.onActivateOverview();
+    } else if (view === "adac-dokumente" && window.HomeOfficeAdac) {
+      window.HomeOfficeAdac.onActivateDocs();
+    } else if (view === "adac-update" && window.HomeOfficeAdac) {
+      window.HomeOfficeAdac.onActivateUpdate();
     } else if (view === "index-inbox" && window.HomeOfficeIndexClient) {
       window.HomeOfficeIndexClient.onActivateInbox();
     } else if (view === "index-history" && window.HomeOfficeIndexClient) {
@@ -1002,7 +1233,11 @@
       });
       row.addEventListener("dblclick", () => {
         const bankId = row.getAttribute("data-bank-row");
-        if (BANK_META[bankId]) switchView(`bank-${bankId}`);
+        if (bankId === "ing" || bankId === "volksbank" || bankId === "adac") {
+          switchView(`bank-${bankId}`);
+        } else if (BANK_META[bankId]) {
+          switchView(`bank-${bankId}`);
+        }
       });
     });
 
@@ -1011,7 +1246,9 @@
         e.preventDefault();
         e.stopPropagation();
         const bankId = link.getAttribute("data-open-bank");
-        if (BANK_META[bankId]) {
+        if (bankId === "ing" || bankId === "volksbank" || bankId === "adac") {
+          switchView(`bank-${bankId}`);
+        } else if (BANK_META[bankId]) {
           switchView(`bank-${bankId}`);
         }
       });
@@ -1040,6 +1277,25 @@
       ? `<span class="pill pill-warn">⚠ Update älter als 1 Tag</span>`
       : `<span class="pill pill-ok">✓ Aktuell</span>`;
 
+    const isDocBank =
+      bank.kind === "loan" ||
+      bank.kind === "multi_account" ||
+      bank.kind === "credit_card" ||
+      bank.id === "ing" ||
+      bank.id === "volksbank" ||
+      bank.id === "adac";
+    const quickBtnsHtml = isDocBank
+      ? `
+          <button type="button" class="btn btn-primary btn-sm" id="btn-bank-detail-overview">${escapeHtml(bank.name)} Übersicht öffnen →</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-bank-detail-docbank-docs">Dokumente (${escapeHtml(String(bank.important_documents ?? 0))}/${escapeHtml(String(bank.total_documents ?? 0))})</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-bank-detail-docbank-update">Update</button>
+        `
+      : `
+          <button type="button" class="btn btn-primary btn-sm" id="btn-bank-detail-overview">${escapeHtml(bank.name)} Übersicht öffnen →</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-bank-detail-txns">Alle Umsätze</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-bank-detail-import">↓ ${escapeHtml(bank.name)}-Import</button>
+        `;
+
     els.banksDetailsBody.innerHTML = `
       <div class="detail-hero">
         <div>
@@ -1053,9 +1309,7 @@
       <div class="detail-section">
         <h3>Schnellaufrufe</h3>
         <div class="btn-row">
-          <button type="button" class="btn btn-primary btn-sm" id="btn-bank-detail-overview">${escapeHtml(bank.name)} Übersicht öffnen →</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-bank-detail-txns">Alle Umsätze</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-bank-detail-import">↓ ${escapeHtml(bank.name)}-Import</button>
+          ${quickBtnsHtml}
         </div>
       </div>
 
@@ -1073,7 +1327,11 @@
     const btnOv = document.getElementById("btn-bank-detail-overview");
     const btnTx = document.getElementById("btn-bank-detail-txns");
     const btnImp = document.getElementById("btn-bank-detail-import");
+    const btnDocBankDocs = document.getElementById("btn-bank-detail-docbank-docs");
+    const btnDocBankUpd = document.getElementById("btn-bank-detail-docbank-update");
     if (btnOv) btnOv.addEventListener("click", () => switchView(`bank-${bank.id}`));
+    if (btnDocBankDocs) btnDocBankDocs.addEventListener("click", () => switchView(`${bank.id}-dokumente`));
+    if (btnDocBankUpd) btnDocBankUpd.addEventListener("click", () => switchView(`${bank.id}-update`));
     if (btnTx) {
       btnTx.addEventListener("click", () => {
         setActiveBank(bank.id);

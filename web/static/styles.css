@@ -155,6 +155,62 @@ body.resizing-col iframe {
   border-radius: 999px;
 }
 
+.nav-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-subtle);
+  flex-shrink: 0;
+}
+
+.nav-toolbar-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.nav-toolbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-level-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.nav-level-toggle-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.nav-level-toggle-btn.active {
+  color: var(--accent-hover);
+  border-color: var(--accent-soft);
+  background: var(--accent-soft);
+}
+
+.nav-level-toggle-btn.collapsed > .chevron {
+  transform: rotate(-90deg);
+}
+
 .nav-scroll {
   flex: 1;
   overflow-y: auto;

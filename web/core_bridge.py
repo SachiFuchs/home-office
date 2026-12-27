@@ -256,8 +256,223 @@ class CoreBridge:
             "accounts": accounts,
         }
 
+    def _build_ing_bank_entry(self, default_currency: str) -> dict[str, Any]:
+        """Build the ING Baufinanzierung summary entry from data/banken/ing_*.json."""
+        base = self.home_dir / BANKING_SUBDIR
+        ov_path = base / "ing_overview.json"
+        docs_path = base / "ing_documents.json"
+        overview: dict[str, Any] = {}
+        docs_list: list[dict[str, Any]] = []
+        if ov_path.is_file():
+            try:
+                raw = json.loads(ov_path.read_text(encoding="utf-8"))
+                if isinstance(raw, dict):
+                    overview = raw
+            except (OSError, json.JSONDecodeError):
+                pass
+        if docs_path.is_file():
+            try:
+                raw_d = json.loads(docs_path.read_text(encoding="utf-8"))
+                if isinstance(raw_d, dict) and isinstance(raw_d.get("documents"), list):
+                    docs_list = raw_d["documents"]
+            except (OSError, json.JSONDecodeError):
+                pass
+
+        loan = overview.get("loan") or {}
+        bal = loan.get("current_balance_eur")
+        bal_val = float(bal) if bal is not None else None
+        recent = overview.get("recent_payments") or []
+        last_updated = overview.get("as_of_date") or overview.get("updated_at")
+        last_booking = overview.get("last_booking_date")
+        imp_docs = sum(1 for d in docs_list if d.get("important"))
+        acc_entry = {
+            "id": "ing-baufi-2010885408",
+            "name": overview.get("account_name") or "Baufinanzierung",
+            "institution": "ing",
+            "account_type": "loan",
+            "iban": loan.get("iban") or "DE41 5001 0517 2010 8854 08",
+            "account_number": loan.get("account_number") or "2010885408",
+            "currency": default_currency,
+            "balance": bal_val if bal_val is not None else 0.0,
+            "transaction_count": len(recent),
+            "last_date": last_booking,
+            "last_updated": last_updated,
+        }
+        return {
+            "id": "ing",
+            "name": overview.get("name") or "ING",
+            "full_name": overview.get("full_name") or "ING-DiBa AG (Baufinanzierung)",
+            "kind": "loan",
+            "implemented": True,
+            "status_label": "Aktiv (Kreditkonto)",
+            "account_count": 1,
+            "transaction_count": len(recent),
+            "total_balance": bal_val,
+            "currency": default_currency,
+            "last_booking_date": last_booking,
+            "last_updated": last_updated,
+            "age_hours": None,
+            "is_stale": False,
+            "freshness_status": "ok",
+            "important_documents": imp_docs,
+            "total_documents": len(docs_list),
+            "accounts": [acc_entry],
+        }
+
+    def _build_volksbank_bank_entry(self, default_currency: str) -> dict[str, Any]:
+        """Build the Volksbank Göppingen eG multi-account summary entry from data/banken/volksbank_*.json."""
+        base = self.home_dir / BANKING_SUBDIR
+        ov_path = base / "volksbank_overview.json"
+        docs_path = base / "volksbank_documents.json"
+        overview: dict[str, Any] = {}
+        docs_list: list[dict[str, Any]] = []
+        if ov_path.is_file():
+            try:
+                raw = json.loads(ov_path.read_text(encoding="utf-8"))
+                if isinstance(raw, dict):
+                    overview = raw
+            except (OSError, json.JSONDecodeError):
+                pass
+        if docs_path.is_file():
+            try:
+                raw_d = json.loads(docs_path.read_text(encoding="utf-8"))
+                if isinstance(raw_d, dict) and isinstance(raw_d.get("documents"), list):
+                    docs_list = raw_d["documents"]
+            except (OSError, json.JSONDecodeError):
+                pass
+
+        raw_accounts = overview.get("accounts") or []
+        accounts: list[dict[str, Any]] = []
+        total_txns = 0
+        for acc in raw_accounts:
+            bal = acc.get("balance_eur")
+            bal_f = float(bal) if bal is not None else 0.0
+            txns_cnt = int(acc.get("transaction_count_csv") or len(acc.get("recent_transactions") or []))
+            total_txns += txns_cnt
+            accounts.append(
+                {
+                    "id": acc.get("id") or "volksbank-acc",
+                    "name": acc.get("name") or "Volksbank Konto",
+                    "institution": "volksbank",
+                    "account_type": acc.get("account_type") or "checking",
+                    "iban": acc.get("iban"),
+                    "account_number": acc.get("account_number"),
+                    "currency": acc.get("currency") or default_currency,
+                    "balance": bal_f,
+                    "transaction_count": txns_cnt,
+                    "last_date": acc.get("last_booking_date"),
+                    "last_updated": acc.get("as_of_date") or overview.get("as_of_date"),
+                }
+            )
+
+        summary = overview.get("summary") or {}
+        if summary.get("total_balance_eur") is not None:
+            total_bal: float | None = float(summary["total_balance_eur"])
+        elif accounts:
+            total_bal = float(
+                sum((Decimal(str(a["balance"])) for a in accounts), Decimal("0.00")).quantize(
+                    Decimal("0.01")
+                )
+            )
+        else:
+            total_bal = None
+
+        last_updated = overview.get("as_of_date") or overview.get("updated_at")
+        last_booking = overview.get("last_booking_date") or max(
+            (str(a["last_date"]) for a in accounts if a.get("last_date")),
+            default=None,
+        )
+        imp_docs = sum(1 for d in docs_list if d.get("important"))
+        acc_count = len(accounts)
+        return {
+            "id": "volksbank",
+            "name": overview.get("name") or "Volksbank",
+            "full_name": overview.get("full_name") or "Volksbank Göppingen eG",
+            "kind": "multi_account",
+            "implemented": True,
+            "status_label": f"Aktiv ({acc_count} Konten)" if acc_count else "Aktiv",
+            "account_count": acc_count,
+            "transaction_count": total_txns,
+            "total_balance": total_bal,
+            "currency": default_currency,
+            "last_booking_date": last_booking,
+            "last_updated": last_updated,
+            "age_hours": None,
+            "is_stale": False,
+            "freshness_status": "ok",
+            "important_documents": imp_docs,
+            "total_documents": len(docs_list),
+            "accounts": accounts,
+        }
+
+    def _build_adac_bank_entry(self, default_currency: str) -> dict[str, Any]:
+        """Build the ADAC Kreditkarte summary entry from data/banken/adac_*.json."""
+        base = self.home_dir / BANKING_SUBDIR
+        ov_path = base / "adac_overview.json"
+        docs_path = base / "adac_documents.json"
+        overview: dict[str, Any] = {}
+        docs_list: list[dict[str, Any]] = []
+        if ov_path.is_file():
+            try:
+                raw = json.loads(ov_path.read_text(encoding="utf-8"))
+                if isinstance(raw, dict):
+                    overview = raw
+            except (OSError, json.JSONDecodeError):
+                pass
+        if docs_path.is_file():
+            try:
+                raw_d = json.loads(docs_path.read_text(encoding="utf-8"))
+                if isinstance(raw_d, dict) and isinstance(raw_d.get("documents"), list):
+                    docs_list = raw_d["documents"]
+            except (OSError, json.JSONDecodeError):
+                pass
+
+        account = overview.get("account") or {}
+        bal = account.get("balance_eur")
+        bal_val = float(bal) if bal is not None else None
+        recent = overview.get("recent_transactions") or []
+        cards = overview.get("cards") or []
+        last_updated = overview.get("as_of_date") or overview.get("updated_at")
+        last_booking = overview.get("last_booking_date")
+        imp_docs = sum(1 for d in docs_list if d.get("important"))
+        holder = overview.get("holder") or {}
+        acc_entry = {
+            "id": account.get("id") or "adac-kartenkonto-7923486871",
+            "name": account.get("name") or "ADAC Kartenkonto",
+            "institution": "adac",
+            "account_type": "credit_card",
+            "iban": account.get("iban_masked"),
+            "account_number": holder.get("customer_number"),
+            "currency": account.get("currency") or default_currency,
+            "balance": bal_val if bal_val is not None else 0.0,
+            "transaction_count": len(recent),
+            "last_date": last_booking,
+            "last_updated": last_updated,
+        }
+        card_cnt = len(cards)
+        return {
+            "id": "adac",
+            "name": overview.get("name") or "ADAC Kreditkarte",
+            "full_name": overview.get("full_name") or "ADAC Karten-Service (Solaris SE)",
+            "kind": "credit_card",
+            "implemented": True,
+            "status_label": f"Aktiv ({card_cnt} Karten)" if card_cnt else "Aktiv (Kreditkarte)",
+            "account_count": 1,
+            "transaction_count": len(recent),
+            "total_balance": bal_val,
+            "currency": account.get("currency") or default_currency,
+            "last_booking_date": last_booking,
+            "last_updated": last_updated,
+            "age_hours": None,
+            "is_stale": False,
+            "freshness_status": "ok",
+            "important_documents": imp_docs,
+            "total_documents": len(docs_list),
+            "accounts": [acc_entry],
+        }
+
     def list_banks(self) -> dict[str, Any]:
-        """Return structured overview of configured banks (SSKM & DKB active)."""
+        """Return structured overview of configured banks (SSKM, DKB, PayPal, ING, Volksbank & ADAC active)."""
         acc_data = self.list_accounts()
         sync_meta = self._read_bank_sync_meta()
         all_accounts = acc_data["accounts"]
@@ -288,6 +503,9 @@ class CoreBridge:
                 sync_meta=sync_meta,
                 default_currency=default_currency,
             ),
+            self._build_ing_bank_entry(default_currency=default_currency),
+            self._build_volksbank_bank_entry(default_currency=default_currency),
+            self._build_adac_bank_entry(default_currency=default_currency),
         ]
         return {
             "count": len(banks),
@@ -992,6 +1210,57 @@ class CoreBridge:
             "freshness_status": fresh["status"],
         }
 
+    # --- HUK24 (Sachversicherung / KFZ) ---
+
+    def get_huk_overview(self) -> dict[str, Any]:
+        """Return HUK24 KFZ overview, document counts, freshness, and local docs folder info."""
+        snap_dir = self._standard_life_dir()
+        overview_file = snap_dir / "huk_overview.json"
+        docs_file = snap_dir / "huk_documents.json"
+
+        overview: dict[str, Any] = {}
+        if overview_file.is_file():
+            try:
+                raw = json.loads(overview_file.read_text(encoding="utf-8"))
+                if isinstance(raw, dict):
+                    overview = raw
+            except (OSError, json.JSONDecodeError):
+                overview = {}
+
+        docs: list[dict[str, Any]] = []
+        if docs_file.is_file():
+            try:
+                raw_docs = json.loads(docs_file.read_text(encoding="utf-8"))
+                if isinstance(raw_docs, dict) and isinstance(raw_docs.get("documents"), list):
+                    docs = raw_docs["documents"]
+            except (OSError, json.JSONDecodeError):
+                docs = []
+
+        docs_root = Path(str(overview.get("source_root") or r"D:\Users\Sachindra\Documents\Versicherungen\HUK24"))
+        local_doc_count = len(docs)
+        if not local_doc_count and docs_root.is_dir():
+            local_doc_count = sum(1 for p in docs_root.iterdir() if p.is_file())
+        important_doc_count = sum(1 for d in docs if d.get("important"))
+
+        updated_at = overview.get("updated_at") or overview.get("as_of_date")
+        fresh = _compute_freshness(updated_at, threshold_hours=24 * 400)
+
+        return {
+            "provider": "huk",
+            "name": overview.get("name") or "HUK24 (KFZ)",
+            "insurance_type": "sachversicherung",
+            "insurance_type_label": "Sachversicherung (KFZ)",
+            "source_root": str(docs_root),
+            "source_exists": docs_root.is_dir(),
+            "local_document_count": local_doc_count,
+            "important_document_count": important_doc_count,
+            "overview": overview,
+            "last_updated": fresh["last_updated"],
+            "age_hours": fresh["age_hours"],
+            "is_stale": fresh["is_stale"],
+            "freshness_status": fresh["status"],
+        }
+
     def list_insurance_providers(self) -> dict[str, Any]:
         """Return structured list of insurance providers grouped by insurance type."""
         cfg = self.get_ins_config("universa")
@@ -1061,6 +1330,11 @@ class CoreBridge:
         rv_values = rv_latest.get("values") or {}
         rv_contract = rv_latest.get("contract") or {}
 
+        huk_overview = self.get_huk_overview()
+        huk_data = huk_overview.get("overview") or {}
+        huk_contract = huk_data.get("contract") or {}
+        huk_vehicle = huk_data.get("vehicle") or {}
+
         providers = [
             {
                 "id": "universa",
@@ -1082,13 +1356,39 @@ class CoreBridge:
                 "contracts": stats.get("contracts", {}),
                 "contract_info": cfg.get("contract_info") or {},
             },
-            _planned(
-                "huk-coburg",
-                "HUK Coburg",
-                "sachversicherung",
-                "Sachversicherung",
-                "HUK Coburg",
-            ),
+            {
+                "id": "huk",
+                "name": huk_overview["name"],
+                "insurance_type": "sachversicherung",
+                "insurance_type_label": "Sachversicherung (KFZ)",
+                "implemented": True,
+                "status_label": "Aktiv",
+                "source_root": huk_overview["source_root"],
+                "source_exists": huk_overview["source_exists"],
+                "last_updated": huk_overview["last_updated"],
+                "age_hours": huk_overview["age_hours"],
+                "is_stale": huk_overview["is_stale"],
+                "freshness_status": huk_overview["freshness_status"],
+                "document_count": int(huk_overview["local_document_count"]),
+                "important_document_count": int(huk_overview["important_document_count"]),
+                "policy_number": huk_contract.get("policy_number"),
+                "license_plate": huk_vehicle.get("license_plate"),
+                "vehicle_label": " ".join(
+                    p for p in (huk_vehicle.get("make"), huk_vehicle.get("license_plate")) if p
+                )
+                or None,
+                "annual_contribution_eur": huk_contract.get("annual_contribution_eur"),
+                "sf_liability": huk_contract.get("sf_liability_2027"),
+                "sf_kasko": huk_contract.get("sf_kasko_2027"),
+                "telematik_bonus_pct": huk_contract.get("telematik_bonus_pct"),
+                "valid_from": huk_data.get("valid_from"),
+                "as_of_date": huk_data.get("as_of_date"),
+                "needs_review_count": 0,
+                "by_category": {},
+                "settlements": {},
+                "contracts": {},
+                "contract_info": {},
+            },
             {
                 "id": "standard-life",
                 "name": "Standard Life",

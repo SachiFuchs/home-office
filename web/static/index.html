@@ -20,6 +20,19 @@
           <div class="brand-title">Home-Office</div>
           <span class="brand-badge">Core</span>
         </div>
+        <div class="nav-toolbar" role="toolbar" aria-label="Navigationsebenen ein- und ausblenden">
+          <span class="nav-toolbar-label">Ebene</span>
+          <div class="nav-toolbar-actions">
+            <button type="button" class="nav-level-toggle-btn active" id="nav-toggle-level-1" data-nav-level="1" aria-pressed="true" title="1. Ebene ein-/ausblenden">
+              <span class="chevron">▾</span>
+              <span>1</span>
+            </button>
+            <button type="button" class="nav-level-toggle-btn active" id="nav-toggle-level-2" data-nav-level="2" aria-pressed="true" title="2. Ebene ein-/ausblenden">
+              <span class="chevron">▾</span>
+              <span>2</span>
+            </button>
+          </div>
+        </div>
         <div class="nav-scroll">
           <!-- 1. Banken -->
           <div class="nav-tree-group" data-group="banken">
@@ -118,6 +131,108 @@
                   </button>
                 </div>
               </div>
+
+              <!-- ING (Baufinanzierung) -->
+              <div class="nav-tree-row nav-level-2">
+                <button type="button" class="nav-chevron-btn" data-toggle="ing" aria-expanded="true" title="ING auf-/zuklappen">
+                  <span class="chevron">▾</span>
+                </button>
+                <button type="button" class="nav-item" id="nav-bank-ing" data-nav="bank-ing">
+                  <span class="nav-item-main">
+                    <span class="nav-dot dot-bank"></span>
+                    <span class="nav-item-text">ING</span>
+                  </span>
+                  <span class="nav-badge" id="nav-ing-badge">–</span>
+                </button>
+              </div>
+              <div class="nav-branch" id="nav-branch-ing">
+                <div class="nav-tree-row nav-level-3">
+                  <button type="button" class="nav-item" id="nav-ing-dokumente" data-nav="ing-dokumente">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-doc"></span>
+                      <span class="nav-item-text">Dokumente</span>
+                    </span>
+                    <span class="nav-badge" id="nav-ing-docs-count">0</span>
+                  </button>
+                </div>
+                <div class="nav-tree-row nav-level-3">
+                  <button type="button" class="nav-item" id="nav-ing-update" data-nav="ing-update">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-all"></span>
+                      <span class="nav-item-text">Update</span>
+                    </span>
+                    <span class="nav-badge nav-badge-muted">Später</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Volksbank Göppingen eG (mehrere Konten) -->
+              <div class="nav-tree-row nav-level-2">
+                <button type="button" class="nav-chevron-btn" data-toggle="volksbank" aria-expanded="true" title="Volksbank auf-/zuklappen">
+                  <span class="chevron">▾</span>
+                </button>
+                <button type="button" class="nav-item" id="nav-bank-volksbank" data-nav="bank-volksbank">
+                  <span class="nav-item-main">
+                    <span class="nav-dot dot-bank"></span>
+                    <span class="nav-item-text">Volksbank</span>
+                  </span>
+                  <span class="nav-badge" id="nav-volksbank-badge">3</span>
+                </button>
+              </div>
+              <div class="nav-branch" id="nav-branch-volksbank">
+                <div class="nav-tree-row nav-level-3">
+                  <button type="button" class="nav-item" id="nav-volksbank-dokumente" data-nav="volksbank-dokumente">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-doc"></span>
+                      <span class="nav-item-text">Dokumente</span>
+                    </span>
+                    <span class="nav-badge" id="nav-volksbank-docs-count">0</span>
+                  </button>
+                </div>
+                <div class="nav-tree-row nav-level-3">
+                  <button type="button" class="nav-item" id="nav-volksbank-update" data-nav="volksbank-update">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-all"></span>
+                      <span class="nav-item-text">Update</span>
+                    </span>
+                    <span class="nav-badge nav-badge-muted">Später</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- ADAC Kreditkarte (Solaris SE · Goldkartendoppel) -->
+              <div class="nav-tree-row nav-level-2">
+                <button type="button" class="nav-chevron-btn" data-toggle="adac" aria-expanded="true" title="ADAC Kreditkarte auf-/zuklappen">
+                  <span class="chevron">▾</span>
+                </button>
+                <button type="button" class="nav-item" id="nav-bank-adac" data-nav="bank-adac">
+                  <span class="nav-item-main">
+                    <span class="nav-dot dot-bank"></span>
+                    <span class="nav-item-text">ADAC Kreditkarte</span>
+                  </span>
+                  <span class="nav-badge" id="nav-adac-badge">2</span>
+                </button>
+              </div>
+              <div class="nav-branch" id="nav-branch-adac">
+                <div class="nav-tree-row nav-level-3">
+                  <button type="button" class="nav-item" id="nav-adac-dokumente" data-nav="adac-dokumente">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-doc"></span>
+                      <span class="nav-item-text">Dokumente</span>
+                    </span>
+                    <span class="nav-badge" id="nav-adac-docs-count">0</span>
+                  </button>
+                </div>
+                <div class="nav-tree-row nav-level-3">
+                  <button type="button" class="nav-item" id="nav-adac-update" data-nav="adac-update">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-all"></span>
+                      <span class="nav-item-text">Update</span>
+                    </span>
+                    <span class="nav-badge nav-badge-muted">Später</span>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -209,15 +324,38 @@
                 </button>
               </div>
               <div class="nav-branch" id="nav-branch-ins-sach">
-                <!-- HUK Coburg (später) -->
-                <div class="nav-tree-row nav-level-3">
-                  <button type="button" class="nav-item nav-item-placeholder" id="nav-ins-huk" data-nav="ins-huk">
-                    <span class="nav-item-main">
-                      <span class="nav-dot dot-muted"></span>
-                      <span class="nav-item-text">HUK Coburg</span>
-                    </span>
-                    <span class="nav-badge nav-badge-muted">Später</span>
+                <!-- HUK24 (KFZ) -->
+                <div class="nav-tree-row nav-level-3 nav-has-chevron">
+                  <button type="button" class="nav-chevron-btn" data-toggle="huk" aria-expanded="true" title="HUK24 auf-/zuklappen">
+                    <span class="chevron">▾</span>
                   </button>
+                  <button type="button" class="nav-item" id="nav-ins-huk" data-nav="ins-huk">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-ins-contract"></span>
+                      <span class="nav-item-text">HUK24 (KFZ)</span>
+                    </span>
+                    <span class="nav-badge" id="nav-huk-badge">–</span>
+                  </button>
+                </div>
+                <div class="nav-branch" id="nav-branch-huk">
+                  <div class="nav-tree-row nav-level-4">
+                    <button type="button" class="nav-item" id="nav-huk-dokumente" data-nav="huk-dokumente">
+                      <span class="nav-item-main">
+                        <span class="nav-dot dot-doc"></span>
+                        <span class="nav-item-text">Dokumente</span>
+                      </span>
+                      <span class="nav-badge" id="nav-huk-docs-count">0</span>
+                    </button>
+                  </div>
+                  <div class="nav-tree-row nav-level-4">
+                    <button type="button" class="nav-item" id="nav-huk-update" data-nav="huk-update">
+                      <span class="nav-item-main">
+                        <span class="nav-dot dot-all"></span>
+                        <span class="nav-item-text">Update</span>
+                      </span>
+                      <span class="nav-badge nav-badge-muted">Später</span>
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -373,7 +511,210 @@
             </div>
           </div>
 
-          <!-- 4. Scan / Index Client -->
+          <!-- 4. Dienstleister -->
+          <div class="nav-tree-group" data-group="dienstleister">
+            <div class="nav-tree-row nav-level-1">
+              <button type="button" class="nav-chevron-btn" data-toggle="dienstleister" aria-expanded="true" title="Dienstleister auf-/zuklappen">
+                <span class="chevron">▾</span>
+              </button>
+              <button type="button" class="nav-item nav-item-group" id="nav-dienstleister" data-nav="dienstleister">
+                <span class="nav-item-main">
+                  <span class="nav-item-text">Dienstleister</span>
+                </span>
+                <span class="nav-badge" id="nav-dienstleister-count">1</span>
+              </button>
+            </div>
+            <div class="nav-branch" id="nav-branch-dienstleister">
+              <!-- EVF -->
+              <div class="nav-tree-row nav-level-2">
+                <button type="button" class="nav-chevron-btn" data-toggle="dl-evf" aria-expanded="true" title="EVF auf-/zuklappen">
+                  <span class="chevron">▾</span>
+                </button>
+                <button type="button" class="nav-item" id="nav-dl-evf" data-nav="dl-evf">
+                  <span class="nav-item-main">
+                    <span class="nav-dot dot-bank"></span>
+                    <span class="nav-item-text">EVF</span>
+                  </span>
+                  <span class="nav-item-right">
+                    <span class="nav-badge" id="nav-dl-evf-badge">–</span>
+                  </span>
+                </button>
+              </div>
+              <div class="nav-branch" id="nav-branch-dl-evf">
+                <div class="nav-tree-row nav-level-3">
+                  <button type="button" class="nav-item" id="nav-dl-evf-update" data-nav="dl-evf-update">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-import"></span>
+                      <span class="nav-item-text">Update</span>
+                    </span>
+                    <span class="nav-badge nav-badge-muted">Später</span>
+                  </button>
+                </div>
+                <div class="nav-tree-row nav-level-3">
+                  <button type="button" class="nav-item" id="nav-dl-evf-dokumente" data-nav="dl-evf-dokumente">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-aerzte"></span>
+                      <span class="nav-item-text">Dokumente</span>
+                    </span>
+                    <span class="nav-badge" id="nav-dl-evf-docs-count">0</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- SWM (Stadtwerke München) -->
+              <div class="nav-tree-row nav-level-2">
+                <button type="button" class="nav-chevron-btn" data-toggle="dl-swm" aria-expanded="true" title="SWM auf-/zuklappen">
+                  <span class="chevron">▾</span>
+                </button>
+                <button type="button" class="nav-item" id="nav-dl-swm" data-nav="dl-swm">
+                  <span class="nav-item-main">
+                    <span class="nav-dot dot-bank"></span>
+                    <span class="nav-item-text">SWM</span>
+                  </span>
+                  <span class="nav-item-right">
+                    <span class="nav-badge" id="nav-dl-swm-badge">–</span>
+                  </span>
+                </button>
+              </div>
+              <div class="nav-branch" id="nav-branch-dl-swm">
+                <div class="nav-tree-row nav-level-3">
+                  <button type="button" class="nav-item" id="nav-dl-swm-update" data-nav="dl-swm-update">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-import"></span>
+                      <span class="nav-item-text">Update</span>
+                    </span>
+                    <span class="nav-badge nav-badge-muted">Später</span>
+                  </button>
+                </div>
+                <div class="nav-tree-row nav-level-3">
+                  <button type="button" class="nav-item" id="nav-dl-swm-dokumente" data-nav="dl-swm-dokumente">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-aerzte"></span>
+                      <span class="nav-item-text">Dokumente</span>
+                    </span>
+                    <span class="nav-badge" id="nav-dl-swm-docs-count">0</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Telekom -->
+              <div class="nav-tree-row nav-level-2">
+                <button type="button" class="nav-chevron-btn" data-toggle="dl-telekom" aria-expanded="true" title="Telekom auf-/zuklappen">
+                  <span class="chevron">▾</span>
+                </button>
+                <button type="button" class="nav-item" id="nav-dl-telekom" data-nav="dl-telekom">
+                  <span class="nav-item-main">
+                    <span class="nav-dot dot-bank"></span>
+                    <span class="nav-item-text">Telekom</span>
+                  </span>
+                  <span class="nav-item-right">
+                    <span class="nav-badge" id="nav-dl-telekom-badge">–</span>
+                  </span>
+                </button>
+              </div>
+              <div class="nav-branch" id="nav-branch-dl-telekom">
+                <div class="nav-tree-row nav-level-3">
+                  <button type="button" class="nav-item" id="nav-dl-telekom-update" data-nav="dl-telekom-update">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-import"></span>
+                      <span class="nav-item-text">Update</span>
+                    </span>
+                    <span class="nav-badge nav-badge-muted">Später</span>
+                  </button>
+                </div>
+                <div class="nav-tree-row nav-level-3">
+                  <button type="button" class="nav-item" id="nav-dl-telekom-dokumente" data-nav="dl-telekom-dokumente">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-aerzte"></span>
+                      <span class="nav-item-text">Dokumente</span>
+                    </span>
+                    <span class="nav-badge" id="nav-dl-telekom-docs-count">0</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- handyvertrag.de -->
+              <div class="nav-tree-row nav-level-2">
+                <button type="button" class="nav-chevron-btn" data-toggle="dl-handyvertrag" aria-expanded="true" title="handyvertrag.de auf-/zuklappen">
+                  <span class="chevron">▾</span>
+                </button>
+                <button type="button" class="nav-item" id="nav-dl-handyvertrag" data-nav="dl-handyvertrag">
+                  <span class="nav-item-main">
+                    <span class="nav-dot dot-bank"></span>
+                    <span class="nav-item-text">handyvertrag.de</span>
+                  </span>
+                  <span class="nav-item-right">
+                    <span class="nav-badge" id="nav-dl-handyvertrag-badge">–</span>
+                  </span>
+                </button>
+              </div>
+              <div class="nav-branch" id="nav-branch-dl-handyvertrag">
+                <div class="nav-tree-row nav-level-3">
+                  <button type="button" class="nav-item" id="nav-dl-handyvertrag-update" data-nav="dl-handyvertrag-update">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-import"></span>
+                      <span class="nav-item-text">Update</span>
+                    </span>
+                    <span class="nav-badge nav-badge-muted">Später</span>
+                  </button>
+                </div>
+                <div class="nav-tree-row nav-level-3">
+                  <button type="button" class="nav-item" id="nav-dl-handyvertrag-dokumente" data-nav="dl-handyvertrag-dokumente">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-aerzte"></span>
+                      <span class="nav-item-text">Dokumente</span>
+                    </span>
+                    <span class="nav-badge" id="nav-dl-handyvertrag-docs-count">0</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. Arbeit -->
+          <div class="nav-tree-group" data-group="arbeit">
+            <div class="nav-tree-row nav-level-1">
+              <button type="button" class="nav-chevron-btn" data-toggle="arbeit" aria-expanded="true" title="Arbeit auf-/zuklappen">
+                <span class="chevron">▾</span>
+              </button>
+              <button type="button" class="nav-item nav-item-group" id="nav-arbeit" data-nav="arbeit-bmw">
+                <span class="nav-item-main">
+                  <span class="nav-item-text">Arbeit</span>
+                </span>
+                <span class="nav-badge" id="nav-arbeit-count">1</span>
+              </button>
+            </div>
+            <div class="nav-branch" id="nav-branch-arbeit">
+              <!-- BMW AG -->
+              <div class="nav-tree-row nav-level-2">
+                <button type="button" class="nav-chevron-btn" data-toggle="arbeit-bmw" aria-expanded="true" title="BMW AG auf-/zuklappen">
+                  <span class="chevron">▾</span>
+                </button>
+                <button type="button" class="nav-item" id="nav-arbeit-bmw" data-nav="arbeit-bmw">
+                  <span class="nav-item-main">
+                    <span class="nav-dot dot-bank"></span>
+                    <span class="nav-item-text">BMW AG</span>
+                  </span>
+                  <span class="nav-item-right">
+                    <span class="nav-badge" id="nav-arbeit-bmw-badge">ATZ</span>
+                  </span>
+                </button>
+              </div>
+              <div class="nav-branch" id="nav-branch-arbeit-bmw">
+                <div class="nav-tree-row nav-level-3">
+                  <button type="button" class="nav-item" id="nav-bmw-dokumente" data-nav="bmw-dokumente">
+                    <span class="nav-item-main">
+                      <span class="nav-dot dot-doc"></span>
+                      <span class="nav-item-text">Dokumente</span>
+                    </span>
+                    <span class="nav-badge" id="nav-bmw-docs-count">0</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. Scan / Index Client -->
           <div class="nav-tree-group" data-group="index-client">
             <div class="nav-tree-row nav-level-1">
               <button type="button" class="nav-chevron-btn" data-toggle="index-client" aria-expanded="true" title="Scan / Index auf-/zuklappen">
@@ -1386,6 +1727,597 @@
           </div>
         </div>
 
+        <!-- Ansicht: Dienstleister Übersicht -->
+        <div class="pane-view" id="list-view-dienstleister" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1>Dienstleister</h1>
+              <span class="subtitle" id="dl-providers-subtitle">Übersicht aller angebundenen Dienstleister &amp; Versorger</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-dl-providers-refresh">↻ Aktualisieren</button>
+            </div>
+          </div>
+
+          <div class="accounts-table-wrap" id="dl-providers-list">
+            <div class="empty-state">Lade Dienstleister …</div>
+          </div>
+
+          <div class="summary-bar summary-bar-3">
+            <div class="summary-item">
+              <span class="summary-label">Dienstleister</span>
+              <strong class="summary-value" id="dl-sum-providers">0</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Wichtige Dokumente</span>
+              <strong class="summary-value" id="dl-sum-docs">0</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Laufende Kosten / Monat</span>
+              <strong class="summary-value" id="dl-sum-monthly">0,00 €</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ansicht: EVF Überblicksseite -->
+        <div class="pane-view" id="list-view-dl-evf" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1 id="evf-overview-title">EVF · Überblick</h1>
+              <span class="subtitle" id="evf-overview-subtitle">Energieversorgung Filstal GmbH &amp; Co. KG</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-evf-go-docs">📄 Dokumente</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-evf-go-update">↻ Update</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-evf-refresh">↻ Neu laden</button>
+            </div>
+          </div>
+
+          <div class="overview-scroll">
+            <div class="kpi-grid" id="evf-overview-kpis"></div>
+            <div id="evf-contracts-wrap"></div>
+            <div id="evf-readings-wrap"></div>
+          </div>
+        </div>
+
+        <!-- Ansicht: EVF Update (später) -->
+        <div class="pane-view" id="list-view-dl-evf-update" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1 id="evf-update-title">EVF · Update</h1>
+              <span class="subtitle" id="evf-update-subtitle">Funktionen zum Aktualisieren der Daten (geplant)</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-evf-update-back">← Überblick</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-evf-update-rescan">📂 Ordner jetzt scannen</button>
+            </div>
+          </div>
+
+          <div class="overview-scroll" id="evf-update-body">
+            <div class="empty-state">Lade Update-Funktionen …</div>
+          </div>
+        </div>
+
+        <!-- Ansicht: EVF Dokumente -->
+        <div class="pane-view" id="list-view-dl-evf-dokumente" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1 id="evf-docs-title">EVF · Dokumente</h1>
+              <span class="subtitle" id="evf-docs-subtitle">Meta-Informationen zu Dokumenten (Read-Only-Links)</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-evf-docs-back">← Überblick</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-evf-docs-rescan">↻ Ordner scannen</button>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <input type="search" id="evf-docs-filter-query" placeholder="Suchen (Titel, Datei, Kunden-Nr., Referenz …)" />
+            <select id="evf-docs-filter-category" title="Bereich filtern">
+              <option value="all">Alle Bereiche</option>
+              <option value="strom">Strom</option>
+              <option value="internet">Internet / VDSL</option>
+              <option value="mobilfunk">Mobilfunk</option>
+              <option value="heizung">Heizung</option>
+              <option value="netzanschluss">Netzanschluss</option>
+              <option value="sonstiges">Sonstiges</option>
+            </select>
+            <label class="checkbox-label" style="white-space:nowrap;">
+              <input type="checkbox" id="evf-docs-filter-important" checked />
+              Nur wichtige
+            </label>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-evf-docs-filter-reset">Zurücksetzen</button>
+          </div>
+
+          <div class="accounts-table-wrap" id="evf-docs-list">
+            <div class="empty-state">Lade EVF-Dokumente …</div>
+          </div>
+
+          <div class="summary-bar summary-bar-3">
+            <div class="summary-item">
+              <span class="summary-label">Angezeigt</span>
+              <strong class="summary-value" id="evf-docs-sum-shown">0</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Wichtig</span>
+              <strong class="summary-value" id="evf-docs-sum-important">0</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Gesamt im Ordner</span>
+              <strong class="summary-value" id="evf-docs-sum-total">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ansicht: Banken · ING Übersicht (Kreditkonto) -->
+        <div class="pane-view" id="list-view-bank-ing" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1 id="ing-overview-title">ING · Baufinanzierung</h1>
+              <span class="subtitle" id="ing-overview-subtitle">Kreditkonto 2010885408 · Weingärten 8, Göppingen</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-ing-go-docs">Dokumente →</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-ing-go-update">Update</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-ing-refresh" title="Daten neu laden">↻</button>
+            </div>
+          </div>
+          <div class="overview-scroll">
+            <div class="overview-kpis" id="ing-overview-kpis"></div>
+            <div class="overview-section">
+              <div class="overview-section-head">
+                <h3>Kreditverlauf · Letzte 12 Monatsbuchungen</h3>
+                <span class="subtitle" id="ing-payments-subtitle">Aus Umsatzanzeige</span>
+              </div>
+              <div id="ing-payments-wrap"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ansicht: Banken · ING Dokumente -->
+        <div class="pane-view" id="list-view-ing-dokumente" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1>ING · Dokumente</h1>
+              <span class="subtitle" id="ing-docs-subtitle">Meta-Informationen &amp; Read-Only-Links (D:\Users\Sachindra\Documents\Banken\ING)</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-ing-docs-rescan" title="Ordner read-only neu scannen">↻ Scannen</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-ing-docs-back">← Überblick</button>
+            </div>
+          </div>
+          <div class="filter-bar">
+            <div class="filter-row">
+              <input type="search" id="ing-docs-filter-query" placeholder="Titel, Dateiname, Kategorie oder Notiz suchen …" />
+              <select id="ing-docs-filter-category" title="Kategorie">
+                <option value="all">Alle Kategorien</option>
+                <option value="vertrag">Vertrag</option>
+                <option value="grundschuld">Grundschuld</option>
+                <option value="antrag">Antrag / Bonität</option>
+                <option value="objekt">Objektunterlagen</option>
+                <option value="altdarlehen">Alt-Darlehen (VoBa)</option>
+                <option value="duplikat">Duplikate / Portal-PDFs</option>
+                <option value="sonstiges">Sonstiges</option>
+              </select>
+              <label class="checkbox-label checkbox-inline" title="Nur als wichtig markierte Dokumente anzeigen">
+                <input type="checkbox" id="ing-docs-filter-important" checked />
+                <span>Nur wichtige</span>
+              </label>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-ing-docs-filter-reset">Zurücksetzen</button>
+            </div>
+          </div>
+          <div class="list-scroll" id="ing-docs-list"></div>
+          <div class="summary-bar">
+            <div class="summary-item">
+              <span class="summary-label">Angezeigt</span>
+              <strong class="summary-value" id="ing-docs-sum-shown">0</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Wichtig</span>
+              <strong class="summary-value" id="ing-docs-sum-important">0</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Gesamt im Ordner</span>
+              <strong class="summary-value" id="ing-docs-sum-total">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ansicht: Banken · ING Update -->
+        <div class="pane-view" id="list-view-ing-update" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1>ING · Update</h1>
+              <span class="subtitle">Daten-Aktualisierung &amp; geplante Funktionen (später)</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-ing-update-rescan">↻ Ordner scannen</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-ing-update-back">← Überblick</button>
+            </div>
+          </div>
+          <div class="overview-scroll" id="ing-update-body"></div>
+        </div>
+
+        <!-- Ansicht: Banken · Volksbank Übersicht (mehrere Konten) -->
+        <div class="pane-view" id="list-view-bank-volksbank" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1 id="volksbank-overview-title">Volksbank · Volksbank Göppingen eG</h1>
+              <span class="subtitle" id="volksbank-overview-subtitle">3 Konten · BIC GENODES1VGP</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-volksbank-go-docs">Dokumente →</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-volksbank-go-update">Update</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-volksbank-refresh" title="Daten neu laden">↻</button>
+            </div>
+          </div>
+          <div class="overview-scroll">
+            <div class="overview-kpis" id="volksbank-overview-kpis"></div>
+            <div class="overview-section">
+              <div class="overview-section-head">
+                <h3>Konten</h3>
+                <span class="subtitle" id="volksbank-accounts-subtitle">Konto anklicken für Details &amp; letzte Buchungen</span>
+              </div>
+              <div id="volksbank-accounts-wrap"></div>
+            </div>
+            <div class="overview-section">
+              <div class="overview-section-head">
+                <h3>Karten</h3>
+                <span class="subtitle">girocard · Visa Debit &amp; Maestro</span>
+              </div>
+              <div id="volksbank-cards-wrap"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ansicht: Banken · Volksbank Dokumente -->
+        <div class="pane-view" id="list-view-volksbank-dokumente" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1>Volksbank · Dokumente</h1>
+              <span class="subtitle" id="volksbank-docs-subtitle">Meta-Informationen &amp; Read-Only-Links (D:\Users\Sachindra\Documents\Banken\Volksbank-Goeppingen)</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-volksbank-docs-rescan" title="Ordner read-only neu scannen">↻ Scannen</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-volksbank-docs-back">← Überblick</button>
+            </div>
+          </div>
+          <div class="filter-bar">
+            <div class="filter-row">
+              <input type="search" id="volksbank-docs-filter-query" placeholder="Titel, Dateiname, IBAN, Konto oder Notiz suchen …" />
+              <select id="volksbank-docs-filter-account" title="Konto">
+                <option value="all">Alle Konten</option>
+              </select>
+              <select id="volksbank-docs-filter-category" title="Kategorie">
+                <option value="all">Alle Kategorien</option>
+                <option value="uebersicht">Kontenübersicht</option>
+                <option value="umsaetze">Umsätze</option>
+                <option value="darlehen">Darlehen / Kredit</option>
+                <option value="karten">Karten</option>
+                <option value="vertrag">Vertrag</option>
+                <option value="sonstiges">Sonstiges</option>
+              </select>
+              <label class="checkbox-label checkbox-inline" title="Nur als wichtig markierte Dokumente anzeigen">
+                <input type="checkbox" id="volksbank-docs-filter-important" />
+                <span>Nur wichtige</span>
+              </label>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-volksbank-docs-filter-reset">Zurücksetzen</button>
+            </div>
+          </div>
+          <div class="list-scroll" id="volksbank-docs-list"></div>
+          <div class="summary-bar">
+            <div class="summary-item">
+              <span class="summary-label">Angezeigt</span>
+              <strong class="summary-value" id="volksbank-docs-sum-shown">0</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Wichtig</span>
+              <strong class="summary-value" id="volksbank-docs-sum-important">0</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Gesamt im Ordner</span>
+              <strong class="summary-value" id="volksbank-docs-sum-total">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ansicht: Banken · Volksbank Update -->
+        <div class="pane-view" id="list-view-volksbank-update" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1>Volksbank · Update</h1>
+              <span class="subtitle">Daten-Aktualisierung &amp; geplante Funktionen (später)</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-volksbank-update-rescan">↻ Ordner scannen</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-volksbank-update-back">← Überblick</button>
+            </div>
+          </div>
+          <div class="overview-scroll" id="volksbank-update-body"></div>
+        </div>
+
+        <!-- Ansicht: Banken · ADAC Kreditkarte Übersicht -->
+        <div class="pane-view" id="list-view-bank-adac" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1 id="adac-overview-title">ADAC Kreditkarte · Solaris SE</h1>
+              <span class="subtitle" id="adac-overview-subtitle">ADAC Goldkartendoppel (Visa + Mastercard)</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-adac-go-docs">Dokumente →</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-adac-go-update">Update</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-adac-refresh" title="Daten neu laden">↻</button>
+            </div>
+          </div>
+          <div class="overview-scroll">
+            <div class="overview-kpis" id="adac-overview-kpis"></div>
+            <div class="overview-section">
+              <div class="overview-section-head">
+                <h3>Karten (Goldkartendoppel)</h3>
+                <span class="subtitle" id="adac-cards-subtitle">Karte anklicken für Sicherheitslimits &amp; Details</span>
+              </div>
+              <div id="adac-cards-wrap"></div>
+            </div>
+            <div class="overview-section">
+              <div class="overview-section-head">
+                <h3>Umsätze 2026</h3>
+                <span class="subtitle" id="adac-txns-subtitle">Kartenumsätze, Ausgleiche &amp; Korrekturbuchungen</span>
+              </div>
+              <div class="filter-row" style="margin-bottom:10px;">
+                <input type="search" id="adac-txns-filter-query" placeholder="Händler, Kategorie oder Betrag suchen …" />
+                <select id="adac-txns-filter-kind" title="Buchungsart">
+                  <option value="all">Alle Buchungen</option>
+                  <option value="expense">Nur Ausgaben</option>
+                  <option value="fee">Gebühren / Jahrespreis</option>
+                  <option value="credit">Gutschriften / Korrekturen</option>
+                  <option value="settlement">Abrechnungs-Ausgleiche</option>
+                </select>
+              </div>
+              <div id="adac-txns-wrap"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ansicht: Banken · ADAC Kreditkarte Dokumente -->
+        <div class="pane-view" id="list-view-adac-dokumente" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1>ADAC Kreditkarte · Dokumente</h1>
+              <span class="subtitle" id="adac-docs-subtitle">Meta-Informationen &amp; Read-Only-Links (D:\Users\Sachindra\Documents\Banken\ADAC Kreditkarte)</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-adac-docs-rescan" title="Ordner read-only neu scannen">↻ Scannen</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-adac-docs-back">← Überblick</button>
+            </div>
+          </div>
+          <div class="filter-bar">
+            <div class="filter-row">
+              <input type="search" id="adac-docs-filter-query" placeholder="Titel, Dateiname, Kategorie oder Notiz suchen …" />
+              <select id="adac-docs-filter-category" title="Kategorie">
+                <option value="all">Alle Kategorien</option>
+                <option value="karten">Karten (aktuell)</option>
+                <option value="vertrag">Vertrag / Grundlagen</option>
+                <option value="bedingungen">Bedingungen / 3-D Secure</option>
+                <option value="abrechnung">Abrechnungen / CSV</option>
+                <option value="sicherheit">Sicherheit / Sperren</option>
+                <option value="karten_archiv">Karten (Archiv)</option>
+                <option value="sonstiges">Sonstiges</option>
+              </select>
+              <label class="checkbox-label checkbox-inline" title="Nur als wichtig markierte Dokumente anzeigen">
+                <input type="checkbox" id="adac-docs-filter-important" checked />
+                <span>Nur wichtige</span>
+              </label>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-adac-docs-filter-reset">Zurücksetzen</button>
+            </div>
+          </div>
+          <div class="list-scroll" id="adac-docs-list"></div>
+          <div class="summary-bar">
+            <div class="summary-item">
+              <span class="summary-label">Angezeigt</span>
+              <strong class="summary-value" id="adac-docs-sum-shown">0</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Wichtig</span>
+              <strong class="summary-value" id="adac-docs-sum-important">0</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Gesamt im Ordner</span>
+              <strong class="summary-value" id="adac-docs-sum-total">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ansicht: Banken · ADAC Kreditkarte Update -->
+        <div class="pane-view" id="list-view-adac-update" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1>ADAC Kreditkarte · Update</h1>
+              <span class="subtitle">Daten-Aktualisierung &amp; geplante Funktionen (später)</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-adac-update-rescan">↻ Ordner scannen</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-adac-update-back">← Überblick</button>
+            </div>
+          </div>
+          <div class="overview-scroll" id="adac-update-body"></div>
+        </div>
+
+        <!-- Ansicht: Versicherungen · HUK24 (KFZ) Übersicht -->
+        <div class="pane-view" id="list-view-ins-huk" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1 id="huk-overview-title">HUK24 (KFZ) · BMW M-DC 8303</h1>
+              <span class="subtitle" id="huk-overview-subtitle">Vertrag 668/186930-Z · Classic-Tarif + Telematik Plus</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-huk-go-docs">Dokumente →</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-huk-go-update">Update</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-huk-refresh" title="Daten neu laden">↻</button>
+            </div>
+          </div>
+          <div class="overview-scroll">
+            <div class="overview-kpis" id="huk-overview-kpis"></div>
+            <div class="overview-section">
+              <div class="overview-section-head">
+                <h3>Beitrags- &amp; SF-Klassen-Entwicklung</h3>
+                <span class="subtitle" id="huk-history-subtitle">Aus Beitragsrechnungen &amp; Versicherungsschein</span>
+              </div>
+              <div id="huk-history-wrap"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ansicht: Versicherungen · HUK24 Dokumente -->
+        <div class="pane-view" id="list-view-huk-dokumente" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1>HUK24 · Dokumente</h1>
+              <span class="subtitle" id="huk-docs-subtitle">Meta-Informationen &amp; Read-Only-Links (D:\Users\Sachindra\Documents\Versicherungen\HUK24)</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-huk-docs-rescan" title="Ordner read-only neu scannen">↻ Scannen</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-huk-docs-back">← Überblick</button>
+            </div>
+          </div>
+          <div class="filter-bar">
+            <div class="filter-row">
+              <input type="search" id="huk-docs-filter-query" placeholder="Titel, Dateiname, Kategorie oder Notiz suchen …" />
+              <select id="huk-docs-filter-category" title="Kategorie">
+                <option value="all">Alle Kategorien</option>
+                <option value="beitragsrechnung">Beitragsrechnung</option>
+                <option value="vertrag">Vertrag / Police</option>
+                <option value="bedingungen">Bedingungen</option>
+                <option value="telematik">Telematik</option>
+                <option value="korrespondenz">Korrespondenz</option>
+                <option value="altvertrag">Altvertrag (HUK-COBURG)</option>
+                <option value="sonstiges">Sonstiges</option>
+              </select>
+              <label class="checkbox-label checkbox-inline" title="Nur als wichtig/neu markierte Dokumente anzeigen">
+                <input type="checkbox" id="huk-docs-filter-important" checked />
+                <span>Nur wichtige</span>
+              </label>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-huk-docs-filter-reset">Zurücksetzen</button>
+            </div>
+          </div>
+          <div class="list-scroll" id="huk-docs-list"></div>
+          <div class="summary-bar">
+            <div class="summary-item">
+              <span class="summary-label">Angezeigt</span>
+              <strong class="summary-value" id="huk-docs-sum-shown">0</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Wichtig</span>
+              <strong class="summary-value" id="huk-docs-sum-important">0</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Gesamt im Ordner</span>
+              <strong class="summary-value" id="huk-docs-sum-total">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ansicht: Versicherungen · HUK24 Update -->
+        <div class="pane-view" id="list-view-huk-update" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1>HUK24 · Update</h1>
+              <span class="subtitle">Daten-Aktualisierung &amp; geplante Funktionen (später)</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-huk-update-rescan">↻ Ordner scannen</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-huk-update-back">← Überblick</button>
+            </div>
+          </div>
+          <div class="overview-scroll" id="huk-update-body"></div>
+        </div>
+
+        <!-- Ansicht: Arbeit · BMW AG Übersicht -->
+        <div class="pane-view" id="list-view-arbeit-bmw" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1 id="bmw-overview-title">BMW AG · Altersteilzeit</h1>
+              <span class="subtitle" id="bmw-overview-subtitle">Personalnr. 00359781 · EG12/B · Blockmodell 2024–2030</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-bmw-go-docs">Wichtige Dokumente →</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-bmw-go-atz-docs">Altersteilzeit</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-bmw-go-payslips">Gehaltsabr.</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-bmw-refresh" title="Daten neu laden">↻</button>
+            </div>
+          </div>
+          <div class="overview-scroll">
+            <div class="overview-kpis" id="bmw-overview-kpis"></div>
+            <div class="overview-section">
+              <div class="overview-section-head">
+                <h3>Altersteilzeit (Blockmodell 2024–2030)</h3>
+                <span class="subtitle">Vertrag vom 04.09.2023 · Arbeitsphase bis 31.05.2027 · Freizeitphase bis 31.05.2030</span>
+              </div>
+              <div id="bmw-atz-wrap"></div>
+            </div>
+            <div class="overview-section">
+              <div class="overview-section-head">
+                <h3>Entgelt- &amp; Gehaltsverlauf</h3>
+                <span class="subtitle">Arbeitsvertrag, Entgeltzusammensetzungen &amp; aktuelle ATZ-Verdienstnachweise</span>
+              </div>
+              <div id="bmw-salary-history-wrap"></div>
+            </div>
+            <div class="overview-section">
+              <div class="overview-section-head">
+                <h3>Meilensteine &amp; Fristen</h3>
+                <span class="subtitle">Eintritt, 35h-Rückführung, ATZ-Phasen &amp; Rentenbeginn</span>
+              </div>
+              <div id="bmw-milestones-wrap"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ansicht: Arbeit · BMW AG Dokumente -->
+        <div class="pane-view" id="list-view-bmw-dokumente" hidden>
+          <div class="pane-header list-header">
+            <div class="list-header-title">
+              <h1>BMW AG · Dokumente</h1>
+              <span class="subtitle" id="bmw-docs-subtitle">Nur wichtige Kategorien (Verträge, Altersteilzeit, Entgelt, Gehaltsabr.) · Read-Only</span>
+            </div>
+            <div class="btn-row-compact">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-bmw-docs-rescan" title="Ordner read-only neu scannen">↻ Scannen</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-bmw-docs-back">← Überblick</button>
+            </div>
+          </div>
+          <div class="filter-bar">
+            <div class="filter-row">
+              <input type="search" id="bmw-docs-filter-query" placeholder="Titel, Dateiname, Kategorie oder Notiz suchen …" />
+              <select id="bmw-docs-filter-category" title="Kategorie">
+                <option value="all">Alle wichtigen Kategorien</option>
+                <option value="altersteilzeit">Altersteilzeit</option>
+                <option value="vertrag">Verträge &amp; Arbeitszeit</option>
+                <option value="entgelt">Entgelt &amp; Beurteilung</option>
+                <option value="gehaltsabrechnung">Gehaltsabrechnungen</option>
+                <option value="steuer_sv">Steuer &amp; SV</option>
+              </select>
+              <label class="checkbox-label checkbox-inline" title="Nur als besonders wichtig markierte Dokumente (Verträge, ATZ, aktuelle Gehaltsabr.) anzeigen">
+                <input type="checkbox" id="bmw-docs-filter-important" checked />
+                <span>Nur wichtige</span>
+              </label>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-bmw-docs-filter-reset">Zurücksetzen</button>
+            </div>
+          </div>
+          <div class="list-scroll" id="bmw-docs-list"></div>
+          <div class="summary-bar">
+            <div class="summary-item">
+              <span class="summary-label">Angezeigt</span>
+              <strong class="summary-value" id="bmw-docs-sum-shown">0</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Wichtig</span>
+              <strong class="summary-value" id="bmw-docs-sum-important">0</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Erfasste Dok.</span>
+              <strong class="summary-value" id="bmw-docs-sum-total">0</strong>
+            </div>
+          </div>
+        </div>
+
         <!-- Ansicht: Platzhalter (DKB / HUK Coburg) -->
         <div class="pane-view" id="list-view-placeholder" hidden>
           <div class="pane-header list-header">
@@ -2015,6 +2947,150 @@
           </div>
         </div>
 
+        <!-- Details: Dienstleister Übersicht -->
+        <div class="pane-view" id="details-view-dienstleister" hidden>
+          <div class="pane-header">
+            <h2>Dienstleister · Details</h2>
+          </div>
+          <div class="details-scroll" id="dl-providers-details-body"></div>
+        </div>
+
+        <!-- Details: EVF Überblick -->
+        <div class="pane-view" id="details-view-dl-evf" hidden>
+          <div class="pane-header">
+            <h2>EVF · Stammdaten &amp; Kontakt</h2>
+          </div>
+          <div class="details-scroll" id="evf-details-body"></div>
+        </div>
+
+        <!-- Details: EVF Update -->
+        <div class="pane-view" id="details-view-dl-evf-update" hidden>
+          <div class="pane-header">
+            <h2>EVF · Update-Status</h2>
+          </div>
+          <div class="details-scroll" id="evf-update-details-body"></div>
+        </div>
+
+        <!-- Details: EVF Dokumente -->
+        <div class="pane-view" id="details-view-dl-evf-dokumente" hidden>
+          <div class="pane-header">
+            <h2 id="evf-doc-detail-title">Dokument-Details</h2>
+          </div>
+          <div class="details-scroll" id="evf-doc-details-body"></div>
+        </div>
+
+        <!-- Details: Banken · ING Übersicht -->
+        <div class="pane-view" id="details-view-bank-ing" hidden>
+          <div class="pane-header">
+            <h2>ING · Kreditkonto-Details</h2>
+          </div>
+          <div class="details-scroll" id="ing-details-body"></div>
+        </div>
+
+        <!-- Details: Banken · ING Dokumente -->
+        <div class="pane-view" id="details-view-ing-dokumente" hidden>
+          <div class="pane-header">
+            <h2 id="ing-doc-detail-title">Dokument-Details</h2>
+          </div>
+          <div class="details-scroll" id="ing-doc-details-body"></div>
+        </div>
+
+        <!-- Details: Banken · ING Update -->
+        <div class="pane-view" id="details-view-ing-update" hidden>
+          <div class="pane-header">
+            <h2>ING · Update-Status</h2>
+          </div>
+          <div class="details-scroll" id="ing-update-details-body"></div>
+        </div>
+
+        <!-- Details: Banken · Volksbank Übersicht -->
+        <div class="pane-view" id="details-view-bank-volksbank" hidden>
+          <div class="pane-header">
+            <h2 id="volksbank-detail-title">Volksbank · Konto-Details</h2>
+          </div>
+          <div class="details-scroll" id="volksbank-details-body"></div>
+        </div>
+
+        <!-- Details: Banken · Volksbank Dokumente -->
+        <div class="pane-view" id="details-view-volksbank-dokumente" hidden>
+          <div class="pane-header">
+            <h2 id="volksbank-doc-detail-title">Dokument-Details</h2>
+          </div>
+          <div class="details-scroll" id="volksbank-doc-details-body"></div>
+        </div>
+
+        <!-- Details: Banken · Volksbank Update -->
+        <div class="pane-view" id="details-view-volksbank-update" hidden>
+          <div class="pane-header">
+            <h2>Volksbank · Update-Status</h2>
+          </div>
+          <div class="details-scroll" id="volksbank-update-details-body"></div>
+        </div>
+
+        <!-- Details: Banken · ADAC Kreditkarte Übersicht -->
+        <div class="pane-view" id="details-view-bank-adac" hidden>
+          <div class="pane-header">
+            <h2 id="adac-detail-title">ADAC Kreditkarte · Details</h2>
+          </div>
+          <div class="details-scroll" id="adac-details-body"></div>
+        </div>
+
+        <!-- Details: Banken · ADAC Kreditkarte Dokumente -->
+        <div class="pane-view" id="details-view-adac-dokumente" hidden>
+          <div class="pane-header">
+            <h2 id="adac-doc-detail-title">Dokument-Details</h2>
+          </div>
+          <div class="details-scroll" id="adac-doc-details-body"></div>
+        </div>
+
+        <!-- Details: Banken · ADAC Kreditkarte Update -->
+        <div class="pane-view" id="details-view-adac-update" hidden>
+          <div class="pane-header">
+            <h2>ADAC Kreditkarte · Update-Status</h2>
+          </div>
+          <div class="details-scroll" id="adac-update-details-body"></div>
+        </div>
+
+        <!-- Details: Versicherungen · HUK24 (KFZ) Übersicht -->
+        <div class="pane-view" id="details-view-ins-huk" hidden>
+          <div class="pane-header">
+            <h2>HUK24 · KFZ-Vertragsdetails</h2>
+          </div>
+          <div class="details-scroll" id="huk-details-body"></div>
+        </div>
+
+        <!-- Details: Versicherungen · HUK24 Dokumente -->
+        <div class="pane-view" id="details-view-huk-dokumente" hidden>
+          <div class="pane-header">
+            <h2 id="huk-doc-detail-title">Dokument-Details</h2>
+          </div>
+          <div class="details-scroll" id="huk-doc-details-body"></div>
+        </div>
+
+        <!-- Details: Versicherungen · HUK24 Update -->
+        <div class="pane-view" id="details-view-huk-update" hidden>
+          <div class="pane-header">
+            <h2>HUK24 · Update-Status</h2>
+          </div>
+          <div class="details-scroll" id="huk-update-details-body"></div>
+        </div>
+
+        <!-- Details: Arbeit · BMW AG Übersicht -->
+        <div class="pane-view" id="details-view-arbeit-bmw" hidden>
+          <div class="pane-header">
+            <h2>BMW AG · Stammdaten &amp; Vertrag</h2>
+          </div>
+          <div class="details-scroll" id="bmw-details-body"></div>
+        </div>
+
+        <!-- Details: Arbeit · BMW AG Dokumente -->
+        <div class="pane-view" id="details-view-bmw-dokumente" hidden>
+          <div class="pane-header">
+            <h2 id="bmw-doc-detail-title">Dokument-Details</h2>
+          </div>
+          <div class="details-scroll" id="bmw-doc-details-body"></div>
+        </div>
+
         <!-- Details: Platzhalter -->
         <div class="pane-view" id="details-view-placeholder" hidden>
           <div class="pane-header">
@@ -2561,6 +3637,12 @@
   <script src="/static/allianz.js"></script>
   <script src="/static/bmw_altersvorsorge.js"></script>
   <script src="/static/rentenversicherung_bfa.js"></script>
+  <script src="/static/huk.js"></script>
+  <script src="/static/dienstleister.js"></script>
+  <script src="/static/arbeit.js"></script>
+  <script src="/static/ing.js"></script>
+  <script src="/static/volksbank.js"></script>
+  <script src="/static/adac.js"></script>
   <script src="/static/index_client.js"></script>
 </body>
 </html>

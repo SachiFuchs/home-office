@@ -15,10 +15,16 @@ from starlette.types import Scope
 from web.ai_suggester import AiDocumentSuggester
 from web.core_bridge import PROJECT_ROOT, CoreBridge, CoreBridgeError
 from web.dkb_session import DkbImportSession
+from web.routers.adac import create_adac_router
 from web.routers.aerzte import create_aerzte_router
+from web.routers.arbeit import create_arbeit_router
 from web.routers.banking import create_banking_router
+from web.routers.dienstleister import create_dienstleister_router
+from web.routers.huk import create_huk_router
 from web.routers.index_client import create_index_client_router
+from web.routers.ing import create_ing_router
 from web.routers.versicherungen import create_versicherungen_router
+from web.routers.volksbank import create_volksbank_router
 from web.sskm_session import SskmImportSession
 from web.standard_life_session import StandardLifeImportSession
 from web.universa_session import UniversaImportSession
@@ -150,8 +156,14 @@ def create_app(home_dir: Path | None = None) -> FastAPI:
         }
 
     app.include_router(create_banking_router(bridge, sskm_session, dkb_session))
+    app.include_router(create_ing_router(bridge))
+    app.include_router(create_volksbank_router(bridge))
+    app.include_router(create_adac_router(bridge))
     app.include_router(create_aerzte_router(bridge))
     app.include_router(create_versicherungen_router(bridge, universa_session, standard_life_session))
+    app.include_router(create_huk_router(bridge))
+    app.include_router(create_dienstleister_router(bridge))
+    app.include_router(create_arbeit_router(bridge))
     app.include_router(create_index_client_router(bridge, ai_suggester))
     return app
 

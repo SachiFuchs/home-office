@@ -336,6 +336,8 @@
           shell().switchView("ins-bmw-altersvorsorge");
         } else if (pid === "rentenversicherung-bfa") {
           shell().switchView("ins-rentenversicherung-bfa");
+        } else if (pid === "huk") {
+          shell().switchView("ins-huk");
         }
       });
     });
@@ -355,6 +357,8 @@
           shell().switchView("ins-bmw-altersvorsorge");
         } else if (pid === "rentenversicherung-bfa") {
           shell().switchView("ins-rentenversicherung-bfa");
+        } else if (pid === "huk") {
+          shell().switchView("ins-huk");
         }
       });
     });
@@ -381,6 +385,54 @@
           <div><span class="pill pill-muted">${escapeHtml(p.status_label)}</span></div>
         </div>
       `;
+      return;
+    }
+
+    if (p.id === "huk") {
+      const annual =
+        p.annual_contribution_eur !== null && p.annual_contribution_eur !== undefined
+          ? `${formatMoney(p.annual_contribution_eur, "EUR")} / Jahr`
+          : "–";
+      const sfTxt = [p.sf_liability, p.sf_kasko].filter(Boolean).join(" / ") || "–";
+      const teleTxt =
+        p.telematik_bonus_pct !== null && p.telematik_bonus_pct !== undefined
+          ? `${p.telematik_bonus_pct} % Bonus`
+          : "–";
+
+      els.providersDetailsBody.innerHTML = `
+        <div class="detail-hero">
+          <div>
+            <div class="detail-amount">${escapeHtml(annual)}</div>
+            <div class="detail-counterparty-title">${escapeHtml(p.name)}${p.policy_number ? ` · Vertrag ${escapeHtml(p.policy_number)}` : ""}</div>
+            <div class="subtitle">${escapeHtml(p.insurance_type_label || p.insurance_type)}${p.vehicle_label ? ` · ${escapeHtml(p.vehicle_label)}` : ""}</div>
+          </div>
+          <div><span class="pill pill-ok">✓ Aktiv</span></div>
+        </div>
+
+        <div class="detail-section">
+          <h3>Schnellaufrufe</h3>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-prov-open-huk-overview">HUK24 Übersicht →</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-prov-open-huk-docs">Dokumente</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-prov-open-huk-update">Update</button>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h3>Kennzahlen</h3>
+          <div class="detail-kv"><span class="k">Jahresbeitrag (ab 2027)</span><span class="v">${escapeHtml(annual)}</span></div>
+          <div class="detail-kv"><span class="k">Fahrzeug</span><span class="v">${escapeHtml(p.vehicle_label || "–")}</span></div>
+          <div class="detail-kv"><span class="k">SF-Klassen (HP / VK)</span><span class="v">${escapeHtml(sfTxt)}</span></div>
+          <div class="detail-kv"><span class="k">Telematik Plus</span><span class="v">${escapeHtml(teleTxt)}</span></div>
+          <div class="detail-kv"><span class="k">Dokumente (wichtig / gesamt)</span><span class="v">${escapeHtml(String(p.important_document_count ?? 0))} / ${escapeHtml(String(p.document_count ?? 0))}</span></div>
+        </div>
+      `;
+      const btnHuk = document.getElementById("btn-prov-open-huk-overview");
+      const btnHukDocs = document.getElementById("btn-prov-open-huk-docs");
+      const btnHukUpd = document.getElementById("btn-prov-open-huk-update");
+      if (btnHuk) btnHuk.addEventListener("click", () => shell().switchView("ins-huk"));
+      if (btnHukDocs) btnHukDocs.addEventListener("click", () => shell().switchView("huk-dokumente"));
+      if (btnHukUpd) btnHukUpd.addEventListener("click", () => shell().switchView("huk-update"));
       return;
     }
 

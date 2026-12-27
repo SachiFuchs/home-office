@@ -29,6 +29,8 @@ def test_unified_frontend_and_status(tmp_path: Path) -> None:
     r_index = client.get("/")
     assert r_index.status_code == 200
     assert "Home-Office" in r_index.text
+    assert "nav-toggle-level-1" in r_index.text
+    assert "nav-toggle-level-2" in r_index.text
     assert "nav-banken" in r_index.text
     assert "nav-bank-sskm" in r_index.text
     assert "nav-sskm-umsaetze" in r_index.text
@@ -359,7 +361,8 @@ def test_navigation_restructure_api_endpoints(tmp_path: Path) -> None:
     assert r_prov_before.status_code == 200
     provs_before = {p["id"]: p for p in r_prov_before.json()["providers"]}
     assert provs_before["universa"]["is_stale"] is True
-    assert provs_before["huk-coburg"]["implemented"] is False
+    assert provs_before["huk"]["implemented"] is True
+    assert provs_before["bvv"]["implemented"] is False
 
     assert client.put("/api/versicherungen/config", json={"provider": "universa", "source_root": str(uv_dir)}).status_code == 200
     assert client.post("/api/versicherungen/scan", json={"provider": "universa"}).status_code == 200
@@ -649,4 +652,113 @@ def test_rentenversicherung_bfa_overview_snapshot_and_provider_entry(tmp_path: P
     assert provs["rentenversicherung-bfa"]["projected_pension_eur"] == 3118.77
     assert provs["rentenversicherung-bfa"]["current_pension_entitlement_eur"] == 2757.29
     assert provs["rentenversicherung-bfa"]["earnings_points"] == 64.847
+
+
+def test_huk_overview_documents_patch_and_rescan(tmp_path: Path) -> None:
+    import json
+
+    home = _make_isolated_home(tmp_path)
+    huk_docs_dir = tmp_path / "huk_docs"
+    huk_docs_dir.mkdir(parents=True)
+    (huk_docs_dir / "rechnung_2027.pdf").write_bytes(b"%PDF-1.4\n%huk2027\n")
+    (huk_docs_dir / "alt_2024.pdf").write_bytes(b"%PDF-1.4\n%alt2024\n")
+
+    vers_dir = home / "data" / "versicherungen"
+    vers_dir.mkdir(parents=True, exist_ok=True)
+    overview = {
+        "schema_version": 1,
+        "provider_id": "huk",
+        "name": "HUK24 (KFZ)",
+        "full_name": "HUK24 AG – Kraftfahrtversicherung",
+        "status": "Aktiv",
+        "source_root": str(huk_docs_dir),
+        "as_of_date": "2026-11-18",
+        "valid_from": "2027-01-01",
+        "updated_at": "2026-12-27T15:05:00+00:00",
+        "vehicle": {"make": "BMW", "license_plate": "M-DC 8303"},
+        "contract": {
+            "policy_number": "668/186930-Z",
+            "annual_contribution_eur": 507.48,
+            "sf_liability_2027": "SF 18",
+            "sf_kasko_2027": "SF 29",
+            "telematik_bonus_pct": 16,
+        },
+        "contribution_history": [],
+        "planned_updates": [],
+    }
+    docs_payload = {
+        "schema_version": 1,
+        "provider_id": "huk",
+        "provider_name": "HUK24 (KFZ)",
+        "source_root": str(huk_docs_dir),
+        "updated_at": "2026-12-27T15:05:00+00:00",
+        "documents": [
+            {
+                "doc_id": "huk_doc_1",
+                "filename": "rechnung_2027.pdf",
+                "source_path": str(huk_docs_dir / "rechnung_2027.pdf"),
+                "doc_date": "2026-11-18",
+                "category": "beitragsrechnung",
+                "doc_type": "beitragsrechnung",
+                "important": True,
+                "title": "Beitragsrechnung 2027",
+                "summary": "507,48 EUR",
+                "notes": "",
+            },
+            {
+                "doc_id": "huk_doc_2",
+                "filename": "alt_2024.pdf",
+                "source_path": str(huk_docs_dir / "alt_2024.pdf"),
+                "doc_date": "2024-11-01",
+                "category": "altvertrag",
+                "doc_type": "beitragsrechnung",
+                "important": False,
+                "title": "Altrechnung 2024",
+                "summary": "Altvertrag",
+                "notes": "",
+            },
+        ],
+    }
+    (vers_dir / "huk_overview.json").write_text(json.dumps(overview), encoding="utf-8")
+    (vers_dir / "huk_documents.json").write_text(json.dumps(docs_payload), encoding="utf-8")
+
+    client = TestClient(create_app(home_dir=home))
+
+    r_index = client.get("/")
+    assert r_index.status_code == 200
+    assert "/static/huk.js?v=" in r_index.text
+    assert "list-view-ins-huk" in r_index.text
+    assert "list-view-huk-dokumente" in r_index.text
+    assert "list-view-huk-update" in r_index.text
+
+    r_ov = client.get("/api/versicherungen/huk")
+    assert r_ov.status_code == 200
+    assert r_ov.json()["contract"]["policy_number"] == "668/186930-Z"
+    assert r_ov.json()["important_documents"] == 1
+    assert r_ov.json()["total_documents"] == 2
+
+    r_imp = client.get("/api/versicherungen/huk/documents", params={"important_only": "true"})
+    assert r_imp.status_code == 200
+    assert r_imp.json()["filtered_count"] == 1
+    assert r_imp.json()["documents"][0]["doc_id"] == "huk_doc_1"
+
+    r_patch = client.patch("/api/versicherungen/huk/documents/huk_doc_2", json={"important": True, "notes": "geprüft"})
+    assert r_patch.status_code == 200
+    assert r_patch.json()["important_count"] == 2
+
+    (huk_docs_dir / "nachtrag_2027.pdf").write_bytes(b"%PDF-1.4\n%nachtrag\n")
+    r_scan = client.post("/api/versicherungen/huk/documents/rescan")
+    assert r_scan.status_code == 200
+    assert r_scan.json()["added"] == 1
+    assert r_scan.json()["total_count"] == 3
+
+    r_file = client.get("/api/versicherungen/huk/file/rechnung_2027.pdf")
+    assert r_file.status_code == 200
+    assert r_file.content.startswith(b"%PDF-1.4")
+
+    r_provs = client.get("/api/versicherungen/providers")
+    provs = {p["id"]: p for p in r_provs.json()["providers"]}
+    assert provs["huk"]["implemented"] is True
+    assert provs["huk"]["annual_contribution_eur"] == 507.48
+    assert provs["huk"]["license_plate"] == "M-DC 8303"
 
